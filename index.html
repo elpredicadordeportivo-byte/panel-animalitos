@@ -1589,6 +1589,29 @@
     const STORAGE_PICKS = 'panel_animalitos_interno_picks_v3';
     const ALLOWED_LOTTERIES = new Set(["Guácharo Activo", "Lotto Activo", "La Granjita", "Centena Animalitos", "Centena Plus", "Selva Plus"]);
     const TIMES_12 = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+    const TIMES_15 = ["08:15", "09:15", "10:15", "11:15", "12:15", "13:15", "14:15", "15:15", "16:15", "17:15", "18:15", "19:15", "20:15"];
+    function getTimesForLottery(lot) { return (lot === "Centena Plus" || lot === "Selva Plus") ? TIMES_15 : TIMES_12; }
+    function syncHourSelectOptions() {
+      const lot = getSelectedLottery();
+      const times = getTimesForLottery(lot);
+      document.querySelectorAll('select').forEach(sel => {
+        const opts = Array.from(sel.options || []);
+        const hasHour = opts.some(o => /^\d{2}:(00|15)$/.test(o.value));
+        if (!hasHour) return;
+        const hasAll = opts.some(o => o.value === '' || o.value === 'ALL');
+        const prev = sel.value;
+        let out = '';
+        if (hasAll) out += `<option value="${opts[0].value}">${opts[0].textContent}</option>`;
+        for (const t of times) {
+          out += `<option value="${t}">${formatTime12(t)}</option>`;
+        }
+        sel.innerHTML = out;
+        if (times.includes(prev)) sel.value = prev;
+        else if (hasAll) sel.value = opts[0].value;
+        else sel.value = times[0];
+      });
+    }
+
     const CATALOG = [{"num": "0", "name": "Delfín", "guacharoOnly": false}, {"num": "00", "name": "Ballena", "guacharoOnly": false}, {"num": "01", "name": "Carnero", "guacharoOnly": false}, {"num": "02", "name": "Toro", "guacharoOnly": false}, {"num": "03", "name": "Ciempiés", "guacharoOnly": false}, {"num": "04", "name": "Alacrán", "guacharoOnly": false}, {"num": "05", "name": "León", "guacharoOnly": false}, {"num": "06", "name": "Rana", "guacharoOnly": false}, {"num": "07", "name": "Perico", "guacharoOnly": false}, {"num": "08", "name": "Ratón", "guacharoOnly": false}, {"num": "09", "name": "Águila", "guacharoOnly": false}, {"num": "10", "name": "Tigre", "guacharoOnly": false}, {"num": "11", "name": "Gato", "guacharoOnly": false}, {"num": "12", "name": "Caballo", "guacharoOnly": false}, {"num": "13", "name": "Mono", "guacharoOnly": false}, {"num": "14", "name": "Paloma", "guacharoOnly": false}, {"num": "15", "name": "Zorro", "guacharoOnly": false}, {"num": "16", "name": "Oso", "guacharoOnly": false}, {"num": "17", "name": "Pavo", "guacharoOnly": false}, {"num": "18", "name": "Burro", "guacharoOnly": false}, {"num": "19", "name": "Chivo", "guacharoOnly": false}, {"num": "20", "name": "Cochino", "guacharoOnly": false}, {"num": "21", "name": "Gallo", "guacharoOnly": false}, {"num": "22", "name": "Camello", "guacharoOnly": false}, {"num": "23", "name": "Cebra", "guacharoOnly": false}, {"num": "24", "name": "Iguana", "guacharoOnly": false}, {"num": "25", "name": "Gallina", "guacharoOnly": false}, {"num": "26", "name": "Vaca", "guacharoOnly": false}, {"num": "27", "name": "Perro", "guacharoOnly": false}, {"num": "28", "name": "Zamuro", "guacharoOnly": false}, {"num": "29", "name": "Elefante", "guacharoOnly": false}, {"num": "30", "name": "Caimán", "guacharoOnly": false}, {"num": "31", "name": "Lapa", "guacharoOnly": false}, {"num": "32", "name": "Ardilla", "guacharoOnly": false}, {"num": "33", "name": "Pescado", "guacharoOnly": false}, {"num": "34", "name": "Venado", "guacharoOnly": false}, {"num": "35", "name": "Jirafa", "guacharoOnly": false}, {"num": "36", "name": "Culebra", "guacharoOnly": false}, {"num": "37", "name": "Tortuga", "guacharoOnly": true}, {"num": "38", "name": "Búfalo", "guacharoOnly": true}, {"num": "39", "name": "Lechuza", "guacharoOnly": true}, {"num": "40", "name": "Avispa", "guacharoOnly": true}, {"num": "41", "name": "Canguro", "guacharoOnly": true}, {"num": "42", "name": "Tucán", "guacharoOnly": true}, {"num": "43", "name": "Mariposa", "guacharoOnly": true}, {"num": "44", "name": "Chigüire", "guacharoOnly": true}, {"num": "45", "name": "Garza", "guacharoOnly": true}, {"num": "46", "name": "Puma", "guacharoOnly": true}, {"num": "47", "name": "Pavo Real", "guacharoOnly": true}, {"num": "48", "name": "Puercoespín", "guacharoOnly": true}, {"num": "49", "name": "Pereza", "guacharoOnly": true}, {"num": "50", "name": "Canario", "guacharoOnly": true}, {"num": "51", "name": "Pelícano", "guacharoOnly": true}, {"num": "52", "name": "Pulpo", "guacharoOnly": true}, {"num": "53", "name": "Caracol", "guacharoOnly": true}, {"num": "54", "name": "Grillo", "guacharoOnly": true}, {"num": "55", "name": "Hormiguero", "guacharoOnly": true}, {"num": "56", "name": "Tiburón", "guacharoOnly": true}, {"num": "57", "name": "Pato", "guacharoOnly": true}, {"num": "58", "name": "Hormiga", "guacharoOnly": true}, {"num": "59", "name": "Pantera", "guacharoOnly": true}, {"num": "60", "name": "Camaleón", "guacharoOnly": true}, {"num": "61", "name": "Panda", "guacharoOnly": true}, {"num": "62", "name": "Cachicamo", "guacharoOnly": true}, {"num": "63", "name": "Cangrejo", "guacharoOnly": true}, {"num": "64", "name": "Gavilán", "guacharoOnly": true}, {"num": "65", "name": "Araña", "guacharoOnly": true}, {"num": "66", "name": "Lobo", "guacharoOnly": true}, {"num": "67", "name": "Avestruz", "guacharoOnly": true}, {"num": "68", "name": "Jaguar", "guacharoOnly": true}, {"num": "69", "name": "Conejo", "guacharoOnly": true}, {"num": "70", "name": "Bisonte", "guacharoOnly": true}, {"num": "71", "name": "Guacamaya", "guacharoOnly": true}, {"num": "72", "name": "Gorila", "guacharoOnly": true}, {"num": "73", "name": "Hipopótamo", "guacharoOnly": true}, {"num": "74", "name": "Turpial", "guacharoOnly": true}, {"num": "75", "name": "Guácharo", "guacharoOnly": true}, {"num": "76", "name": "Tuqueque", "centenaPlusOnly": true}, {"num": "77", "name": "Hiena", "centenaPlusOnly": true}, {"num": "78", "name": "Mapache", "centenaPlusOnly": true}, {"num": "79", "name": "Gusano", "centenaPlusOnly": true}, {"num": "80", "name": "Pingüino", "centenaPlusOnly": true}, {"num": "83", "name": "Búho", "centenaPlusOnly": true}, {"num": "84", "name": "Koala", "centenaPlusOnly": true}, {"num": "85", "name": "Mosca", "centenaPlusOnly": true}, {"num": "86", "name": "Piojo", "centenaPlusOnly": true}, {"num": "89", "name": "Erizo de Mar", "centenaPlusOnly": true}, {"num": "90", "name": "Calamar", "centenaPlusOnly": true}, {"num": "91", "name": "Flamenco", "centenaPlusOnly": true}, {"num": "93", "name": "Abeja", "centenaPlusOnly": true}, {"num": "94", "name": "Pulga", "centenaPlusOnly": true}, {"num": "95", "name": "Cardenal", "centenaPlusOnly": true}, {"num": "96", "name": "Murciélago", "centenaPlusOnly": true}, {"num": "97", "name": "Langosta", "centenaPlusOnly": true}, {"num": "98", "name": "Rinoceronte", "centenaPlusOnly": true}, {"num": "99", "name": "Guacharín", "centenaPlusOnly": true}];
     const ANIMAL_ICONS = {"Delfín": "🐬", "Ballena": "🐋", "Carnero": "🐏", "Toro": "🐂", "Ciempiés": "🐛", "Alacrán": "🦂", "León": "🦁", "Rana": "🐸", "Perico": "🦜", "Ratón": "🐭", "Águila": "🦅", "Tigre": "🐯", "Gato": "🐱", "Caballo": "🐴", "Mono": "🐒", "Paloma": "🕊️", "Zorro": "🦊", "Oso": "🐻", "Pavo": "🦃", "Burro": "🫏", "Chivo": "🐐", "Cochino": "🐷", "Gallo": "🐓", "Camello": "🐫", "Cebra": "🦓", "Iguana": "🦎", "Gallina": "🐔", "Vaca": "🐄", "Perro": "🐕", "Zamuro": "🦅", "Elefante": "🐘", "Caimán": "🐊", "Lapa": "🐹", "Ardilla": "🐿️", "Pescado": "🐟", "Venado": "🦌", "Jirafa": "🦒", "Culebra": "🐍", "Tortuga": "🐢", "Búfalo": "🐃", "Lechuza": "🦉", "Avispa": "🐝", "Canguro": "🦘", "Tucán": "🦜", "Mariposa": "🦋", "Chigüire": "🦫", "Garza": "🦩", "Puma": "🐆", "Pavo Real": "🦚", "Puercoespín": "🦔", "Pereza": "🦥", "Canario": "🐤", "Pelícano": "🦆", "Pulpo": "🐙", "Caracol": "🐌", "Grillo": "🦗", "Hormiguero": "🦡", "Tiburón": "🦈", "Pato": "🦆", "Hormiga": "🐜", "Pantera": "🐈‍⬛", "Camaleón": "🦎", "Panda": "🐼", "Cachicamo": "🦔", "Cangrejo": "🦀", "Gavilán": "🦅", "Araña": "🕷️", "Lobo": "🐺", "Avestruz": "🦤", "Jaguar": "🐆", "Conejo": "🐰", "Bisonte": "🦬", "Guacamaya": "🦜", "Gorila": "🦍", "Hipopótamo": "🦛", "Turpial": "🐦", "Guácharo": "🦇", "Tuqueque": "🦎", "Hiena": "🐺", "Mapache": "🦝", "Gusano": "🪱", "Pingüino": "🐧", "Búho": "🦉", "Koala": "🐨", "Mosca": "🪰", "Piojo": "🪲", "Erizo de Mar": "🦔", "Calamar": "🦑", "Flamenco": "🦩", "Abeja": "🐝", "Pulga": "🦟", "Cardenal": "🐦", "Murciélago": "🦇", "Langosta": "🦞", "Rinoceronte": "🦏", "Guacharín": "🦅", "Oso Hormiguero": "🐜", "Antílope": "🦌", "Cuervo": "🐦‍⬛", "Cucaracha": "🪳", "Camarón": "🦐", "Morrocoy": "🐢", "Escarabajo": "🪲", "Caballito de Mar": "🐴", "Caballito De Mar": "🐴", "Loro": "🦜", "Cocodrilo": "🐊", "Halcón": "🦅", "Leoncito": "🦁"};
     function getIcon(name) { return ANIMAL_ICONS[name] || '🐾'; }
@@ -3055,7 +3078,7 @@
 
       // Hourly Grid
       const hourlyGrid = document.getElementById('hourlyGrid');
-      hourlyGrid.innerHTML = TIMES_12.map(t => {
+      hourlyGrid.innerHTML = getTimesForLottery(getSelectedLottery()).map(t => {
         const slotDraws = stats.draws.filter(d => d.time === t);
         const c = new Map();
         slotDraws.forEach(d => c.set(d.animal, (c.get(d.animal) || 0) + 1));
@@ -3666,6 +3689,7 @@
     }
 
     function refreshCurrentView() {
+      if (typeof syncHourSelectOptions === 'function') syncHourSelectOptions();
       if (currentView === 'panel') renderPanel();
       else if (currentView === 'manana') renderManana();
       else if (currentView === 'senales') renderSenales();
@@ -3679,7 +3703,7 @@
 
     function populateAddModalSelects() {
       const timeSel = document.getElementById('addTime');
-      timeSel.innerHTML = TIMES_12.map(t => `<option value="${t}">${t}</option>`).join('');
+      timeSel.innerHTML = getTimesForLottery(getSelectedLottery()).map(t => `<option value="${t}">${t}</option>`).join('');
       const updateAnimals = () => {
         const lot = document.getElementById('addLottery').value;
         const list = (lot === 'Centena Plus' || lot === 'Selva Plus') ? CATALOG : (lot === 'Guácharo Activo' ? CATALOG.filter(a => !a.centenaPlusOnly) : CATALOG.filter(a => !a.guacharoOnly && !a.centenaPlusOnly));

@@ -1591,7 +1591,19 @@
     const TIMES_12 = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
     const TIMES_15 = ["08:15", "09:15", "10:15", "11:15", "12:15", "13:15", "14:15", "15:15", "16:15", "17:15", "18:15", "19:15", "20:15"];
     function getTimesForLottery(lot) { return (lot === "Centena Plus" || lot === "Selva Plus") ? TIMES_15 : TIMES_12; }
-    function syncHourSelectOptions() {
+    
+    function autoSelectCurrentDayVE() {
+      const daySel = document.getElementById('slotDayFilter');
+      if (!daySel) return;
+      const nowVe = new Date(Date.now() - 4 * 60 * 60 * 1000);
+      const jsDay = nowVe.getUTCDay(); // 0=Dom .. 6=Sab
+      const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const vals = Array.from(daySel.options || []).map(o => o.value);
+      if (vals.includes(String(jsDay))) daySel.value = String(jsDay);
+      else if (vals.includes(dayNames[jsDay])) daySel.value = dayNames[jsDay];
+    }
+
+function syncHourSelectOptions() {
       const lot = getSelectedLottery();
       const times = getTimesForLottery(lot);
       document.querySelectorAll('select').forEach(sel => {
@@ -1606,9 +1618,30 @@
           out += `<option value="${t}">${formatTime12(t)}</option>`;
         }
         sel.innerHTML = out;
-        if (times.includes(prev)) sel.value = prev;
-        else if (hasAll) sel.value = opts[0].value;
-        else sel.value = times[0];
+        // Auto-select current Venezuela (UTC-4) draw hour if not manually locked
+        const nowVe = new Date(Date.now() - 4 * 60 * 60 * 1000);
+        const curHH = nowVe.getUTCHours();
+        const curMM = nowVe.getUTCMinutes();
+        // Si pasa del minuto 10 de la hora (ej. 4:34 -> 5:00 / 5:15), salta a la siguiente hora de sorteo
+        const targetHour = curMM > 10 ? curHH + 1 : curHH;
+        let autoTime = times[0];
+        for (const t of times) {
+          const [th] = t.split(':').map(Number);
+          if (th >= targetHour) {
+            autoTime = t;
+            break;
+          }
+          autoTime = t;
+        }
+        if (sel.id === 'slotTimeFilter' && !hasAll) {
+          sel.value = autoTime;
+        } else if (times.includes(prev)) {
+          sel.value = prev;
+        } else if (hasAll) {
+          sel.value = opts[0].value;
+        } else {
+          sel.value = autoTime;
+        }
       });
     }
 
@@ -3762,6 +3795,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (typeof autoSelectCurrentDayVE === 'function') autoSelectCurrentDayVE();
       // Activa tema CSS interno si Tailwind CDN está bloqueado o sin conexión
       (function ensureStyles() {
         const probe = document.createElement('div');

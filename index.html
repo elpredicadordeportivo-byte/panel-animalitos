@@ -5562,8 +5562,22 @@ function syncHourSelectOptions() {
       sub.textContent = `${lot} · ${stats.draws.length} sorteos reales (${stats.uniqueDays} días cargados)`;
     }
 
-    const hot = [...stats.items].filter(i => i.count > 0).sort((a, b) => b.count - a.count || b.bestStreak - a.bestStreak).slice(0, 6);
-    const cold = [...stats.items].filter(i => i.gapDays !== null).sort((a, b) => b.gapDays - a.gapDays || a.count - b.count).slice(0, 6);
+    const isHitToday = (i) => Boolean(i.localLast && i.localLast.date === stats.maxDate);
+    const hotBase = [...stats.items]
+      .filter(i => i.count > 0)
+      .sort((a, b) => b.count - a.count || b.bestStreak - a.bestStreak);
+    const hotTop6Names = new Set(hotBase.slice(0, 6).map(i => i.name));
+    const hotPending = hotBase.filter(i => !isHitToday(i)).slice(0, 6);
+    const hotHits = hotBase.filter(i => isHitToday(i) && hotTop6Names.has(i.name));
+    const hot = [...hotPending, ...hotHits];
+
+    const coldBase = [...stats.items]
+      .filter(i => i.gapDays !== null)
+      .sort((a, b) => b.gapDays - a.gapDays || a.count - b.count);
+    const coldTop6Names = new Set(coldBase.slice(0, 6).map(i => i.name));
+    const coldPending = coldBase.filter(i => !isHitToday(i)).slice(0, 6);
+    const coldHits = coldBase.filter(i => isHitToday(i) && coldTop6Names.has(i.name));
+    const cold = [...coldPending, ...coldHits];
 
     const maxHot = Math.max(1, ...hot.map(i => i.count));
     const maxCold = Math.max(1, ...cold.map(i => i.gapDays || 0));
@@ -5596,7 +5610,7 @@ function syncHourSelectOptions() {
 
     const hotList = document.getElementById('termoHotList');
     if (hotList) {
-      hotList.innerHTML = hot.map((it, idx) => {
+      const renderHotCard = (it, idx) => {
         const pct = Math.max(12, Math.round((it.count / maxHot) * 100));
         const hitToday = Boolean(it.localLast && it.localLast.date === stats.maxDate);
         const timeStr = (it.localLast && it.localLast.time) ? formatTime12(it.localLast.time) : '';
@@ -5614,12 +5628,16 @@ function syncHourSelectOptions() {
           </div>
           <div class="mt-1.5 flex items-center justify-between gap-2">${hitBadge}</div>
         </button>`;
-      }).join('') || '<p class="text-xs text-slate-500">Sin datos cargados.</p>';
+      };
+      const hotHtml = hotPending.map((it, idx) => renderHotCard(it, idx)).join('') +
+        (hotHits.length ? `<div class="pt-4 pb-2 text-base sm:text-lg font-black uppercase tracking-wide text-emerald-400 border-t border-emerald-500/40 mt-3">✅ Aciertos de hoy del bot</div>` +
+          hotHits.map((it, idx) => renderHotCard(it, idx)).join('') : '');
+      hotList.innerHTML = hotHtml || '<p class="text-xs text-slate-500">Sin datos cargados.</p>';
     }
 
     const coldList = document.getElementById('termoColdList');
     if (coldList) {
-      coldList.innerHTML = cold.map((it, idx) => {
+      const renderColdCard = (it, idx) => {
         const pct = Math.max(12, Math.round(((it.gapDays || 0) / maxCold) * 100));
         const hitToday = Boolean(it.localLast && it.localLast.date === stats.maxDate);
         const timeStr = (it.localLast && it.localLast.time) ? formatTime12(it.localLast.time) : '';
@@ -5637,7 +5655,11 @@ function syncHourSelectOptions() {
           </div>
           <div class="mt-1.5 flex items-center justify-between gap-2">${hitBadge}</div>
         </button>`;
-      }).join('') || '<p class="text-xs text-slate-500">Sin datos cargados.</p>';
+      };
+      const coldHtml = coldPending.map((it, idx) => renderColdCard(it, idx)).join('') +
+        (coldHits.length ? `<div class="pt-4 pb-2 text-base sm:text-lg font-black uppercase tracking-wide text-emerald-400 border-t border-emerald-500/40 mt-3">✅ Aciertos de hoy del bot</div>` +
+          coldHits.map((it, idx) => renderColdCard(it, idx)).join('') : '');
+      coldList.innerHTML = coldHtml || '<p class="text-xs text-slate-500">Sin datos cargados.</p>';
     }
 
     // Todos los animales que salieron en el último día registrado, en TODAS las loterías

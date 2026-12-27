@@ -5911,6 +5911,11 @@ function syncHourSelectOptions() {
 
         if (!stats || !Array.isArray(stats.draws) || stats.draws.length === 0) {
           if (label) label.textContent = lot + ' — esperando sorteos reales';
+          if (todayVal) todayVal.textContent = '—';
+          if (todayPct) todayPct.textContent = '—%';
+          if (weekVal) weekVal.textContent = '—';
+          if (weekPct) weekPct.textContent = '—%';
+          if (badges) badges.innerHTML = '';
           return;
         }
         const exactHourLots = new Set(['Lotto Activo', 'La Granjita', 'Guácharo Activo']);

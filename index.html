@@ -1153,7 +1153,7 @@
             <p id="hotStreakSubtitle" class="text-xs text-slate-500">Ranking real calculado sobre los sorteos cargados sin inventar resultados</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <div class="hidden flex flex-wrap gap-1.5" id="hotModePills">
+            <div class="flex flex-wrap gap-1.5" id="hotModePills">
             <button type="button" data-hotmode="active" class="hotmode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Racha activa</button>
             <button type="button" data-hotmode="best" class="hotmode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Mejor racha</button>
             <button type="button" data-hotmode="freq" class="hotmode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Más salidas</button>
@@ -1842,7 +1842,7 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-2.5 text-sm font-medium shadow-lg toast-enter"></div>
 
   <script>
-    const STORAGE_DRAWS = 'panel_animalitos_interno_draws_v4';
+    const STORAGE_DRAWS = 'panel_animalitos_interno_draws_v5_clean';
     const STORAGE_PICKS = 'panel_animalitos_interno_picks_v3';
     const ALLOWED_LOTTERIES = new Set(["Guácharo Activo", "Guacharito", "Lotto Activo", "La Granjita", "Centena Animalitos", "Centena Plus", "Selva Plus", "Lotto Chaima"]);
     const TIMES_12 = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
@@ -5911,15 +5911,9 @@ function syncHourSelectOptions() {
 
         if (!stats || !Array.isArray(stats.draws) || stats.draws.length === 0) {
           if (label) label.textContent = lot + ' — esperando sorteos reales';
-          if (todayVal) todayVal.textContent = '—';
-          if (todayPct) todayPct.textContent = '—%';
-          if (weekVal) weekVal.textContent = '—';
-          if (weekPct) weekPct.textContent = '—%';
-          if (badges) badges.innerHTML = '';
           return;
         }
-        const exactHourLots = new Set(['Lotto Activo', 'La Granjita', 'Guácharo Activo']);
-        const draws = stats.draws.filter(d => !exactHourLots.has(d.lottery) || String(d.time || '').endsWith(':00'));
+        const draws = stats.draws;
         const dates = [...new Set(draws.map(d => d.date))].sort();
         const latestDate = dates[dates.length - 1];
         const last7 = new Set(dates.slice(-7));

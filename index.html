@@ -3356,13 +3356,20 @@ function syncHourSelectOptions() {
         }).join('') || '<p class="text-xs text-slate-400">Sin datos cargados.</p>';
       }
 
-      // Top 10 Cold Chart
+      // Top 10 Cold Chart (excluye automáticamente cualquiera que ya salió hoy en sorteos reales)
       const coldSub = document.getElementById('coldChartSub');
-      const hasPreHistory = Boolean(ALL_TIME_DATA[getSelectedLottery()]);
-      coldSub.textContent = hasPreHistory
-        ? 'Incluye última salida real previa (LoteríaDeHoy) para no mostrar falsos ceros'
-        : 'Basado únicamente en los sorteos reales cargados localmente';
-      const top10Cold = byCold.slice(0, 10);
+      coldSub.textContent = 'Solo animales sin salida en los sorteos reales cargados (si salen hoy, se quitan solos)';
+      const latestDateCold = (stats.draws && stats.draws.length)
+        ? stats.draws.map(d => d.date).filter(Boolean).sort().slice(-1)[0]
+        : '';
+      const hitTodaySet = new Set(
+        (stats.draws || [])
+          .filter(d => d.date === latestDateCold)
+          .map(d => d.animal)
+      );
+      const top10Cold = byCold
+        .filter(i => (i.gapDays || 0) > 0 && !hitTodaySet.has(i.name))
+        .slice(0, 10);
       const coldCanvas = document.getElementById('coldChart');
       const coldWrap = coldCanvas ? coldCanvas.parentElement : null;
       if (window.Chart && coldCanvas) {

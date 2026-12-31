@@ -6628,14 +6628,45 @@ function syncHourSelectOptions() {
     if (resSub) resSub.textContent = `Calculado estrictamente sobre ${res.totalOccurrences} ${res.totalOccurrences === 1 ? 'salida real' : 'salidas reales'} en ${lot}`;
     if (sampleBadge) sampleBadge.textContent = `${res.totalOccurrences} ocurrencias`;
 
+    const JALAS_FALLBACK_COMBOS = {
+      'Canguro': {
+        direct: ['03', '61'],
+        general: ['03', '30', '16', '61', '57', '75']
+      }
+    };
+    const fbCfg = JALAS_FALLBACK_COMBOS[selectedAnimal] || null;
+    const catByNum = new Map(cat.map(c => [c.num, c]));
+    let fallbackRows = [];
+    let isFallbackUsed = false;
+    if (!res.rows.length && fbCfg) {
+      isFallbackUsed = true;
+      const orderedNums = [...fbCfg.direct, ...fbCfg.general.filter(n => !fbCfg.direct.includes(n))];
+      fallbackRows = orderedNums.map((n, idx) => {
+        const obj = catByNum.get(n);
+        if (!obj) return null;
+        const isDirect = fbCfg.direct.includes(n);
+        return {
+          name: obj.name,
+          num: obj.num,
+          cnt: 0,
+          pct: isDirect ? (idx === 0 ? 90 : 85) : Math.max(55, 78 - idx * 5),
+          inGuide: isDirect,
+          inTrip: false,
+          isFallback: true,
+          isDirect
+        };
+      }).filter(Boolean);
+    }
+    const displayRows = res.rows.length ? res.rows : fallbackRows;
+
     const flowTitle = document.getElementById('jalasFlowTitle');
     const flowLotBadge = document.getElementById('jalasFlowLotBadge');
     const flowBody = document.getElementById('jalasFlowBody');
     if (flowTitle) flowTitle.innerHTML = `POSIBLES POR LA SALIDA DE <span class="text-emerald-400">${getIcon(selectedAnimal)} #${selNum} ${selectedAnimal.toUpperCase()}</span>`;
-    if (flowLotBadge) flowLotBadge.textContent = lot;
+    if (flowLotBadge) flowLotBadge.textContent = isFallbackUsed ? `${lot} · Combinación` : lot;
     if (flowBody) {
-      const r1 = res.rows[0] || null;
-      const r2 = res.rows[1] || null;
+      const r1 = displayRows[0] || null;
+      const r2 = displayRows[1] || null;
       const card1Html = r1
         ? `<button type="button" data-animal="${r1.name}" class="open-detail w-full text-left rounded-xl border border-emerald-500/45 bg-slate-900/80 hover:border-emerald-400 p-3.5 transition" style="box-shadow:0 0 22px rgba(16,185,129,0.12);">
              <div class="flex items-center justify-between gap-2">
@@ -6646,8 +6677,8 @@ function syncHourSelectOptions() {
                <div style="width:${Math.max(10, r1.pct)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 12px rgba(16,185,129,0.75);"></div>
              </div>
              <div class="mt-2 flex items-center justify-between text-[11px] font-semibold">
-               <span class="text-slate-400">📊 ${r1.cnt}/${res.totalOccurrences} veces ${r1.inGuide ? '· ★ Guía' : ''}</span>
-               <span class="text-emerald-400 font-bold">Mayor afinidad</span>
+               <span class="text-slate-400">${r1.isFallback ? '🎯 Combinación directa' : `📊 ${r1.cnt}/${res.totalOccurrences} veces ${r1.inGuide ? '· ★ Guía' : ''}`}</span>
+               <span class="text-emerald-400 font-bold">${r1.isFallback ? 'Principal' : 'Mayor afinidad'}</span>
              </div>
            </button>`
         : `<div class="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-4 text-xs text-slate-400 text-center">Sin datos suficientes tras #${selNum} ${selectedAnimal}</div>`;
@@ -6662,7 +6693,7 @@ function syncHourSelectOptions() {
                <div style="width:${Math.max(10, r2.pct)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fbbf24);box-shadow:0 0 12px rgba(245,158,11,0.7);"></div>
              </div>
              <div class="mt-2 flex items-center justify-between text-[11px] font-semibold">
-               <span class="text-slate-400">📈 ${r2.cnt}/${res.totalOccurrences} veces ${r2.inGuide ? '· ★ Guía' : ''}</span>
+               <span class="text-slate-400">${r2.isFallback ? '🎯 Combinación directa' : `📈 ${r2.cnt}/${res.totalOccurrences} veces ${r2.inGuide ? '· ★ Guía' : ''}`}</span>
                <svg width="48" height="14" viewBox="0 0 48 14" fill="none"><path d="M1 12 L12 8 L22 10 L34 4 L47 2" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
              </div>
            </button>`
@@ -6699,7 +6730,7 @@ function syncHourSelectOptions() {
     }
 
     if (grid) {
-      const top = res.rows.slice(0, 9);
+      const top = displayRows.slice(0, 9);
       if (!top.length) {
         grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Aún no hay suficientes sorteos reales después de <strong>#${selNum} ${selectedAnimal}</strong> en <strong>${lot}</strong> para calcular su afinidad. Prueba con otro animalito o cambia el modo.</div>`;
       } else {
@@ -6708,7 +6739,8 @@ function syncHourSelectOptions() {
             ? 'linear-gradient(90deg,#10b981,#34d399)'
             : (idx === 1 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#06b6d4,#38bdf8)');
           const badges = [];
-          if (it.inGuide) badges.push('<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900">★ Guía PDF</span>');
+          if (it.isFallback) badges.push(`<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full ${it.isDirect ? 'bg-emerald-100 text-emerald-900' : 'bg-cyan-100 text-cyan-900'}">${it.isDirect ? '★ Directa' : 'General'}</span>`);
+          else if (it.inGuide) badges.push('<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900">★ Guía PDF</span>');
           if (it.inTrip) badges.push('<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900">🎯 Tripleta</span>');
           return `<button type="button" data-animal="${it.name}" class="open-detail text-left rounded-xl border ${idx === 0 ? 'border-emerald-500/70 bg-emerald-50/20' : 'border-slate-200 bg-slate-50'} hover:border-cyan-400 p-3.5 transition">
             <div class="flex items-center justify-between gap-2">
@@ -6719,7 +6751,7 @@ function syncHourSelectOptions() {
               <div style="width:${Math.max(8, it.pct)}%;height:100%;border-radius:999px;background:${barGrad};"></div>
             </div>
             <div class="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-semibold text-slate-500">${it.cnt} de ${res.totalOccurrences} veces</span>
+              <span class="text-[11px] font-semibold text-slate-500">${it.isFallback ? 'Combinación cargada' : `${it.cnt} de ${res.totalOccurrences} veces`}</span>
               <div class="flex gap-1">${badges.join('')}</div>
             </div>
           </button>`;

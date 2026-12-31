@@ -6636,6 +6636,7 @@ function syncHourSelectOptions() {
     };
     const fbCfg = JALAS_FALLBACK_COMBOS[selectedAnimal] || null;
     const catByNum = new Map(cat.map(c => [c.num, c]));
+    const catByName = new Map(cat.map(c => [c.name, c]));
     let fallbackRows = [];
     let isFallbackUsed = false;
     if (!res.rows.length && fbCfg) {
@@ -6656,6 +6657,56 @@ function syncHourSelectOptions() {
           isDirect
         };
       }).filter(Boolean);
+    } else if (!res.rows.length && lot === 'Selva Plus') {
+      isFallbackUsed = true;
+      const selObj = catByName.get(selectedAnimal);
+      const selNumStr = selObj ? selObj.num : '';
+      const fijosNames = (typeof GUACHARO_MAS_FIJOS !== 'undefined' && Array.isArray(GUACHARO_MAS_FIJOS[selectedAnimal]))
+        ? GUACHARO_MAS_FIJOS[selectedAnimal]
+        : [];
+      const guideSet = (typeof GUACHARO_COMBOS !== 'undefined' && selNumStr && Array.isArray(GUACHARO_COMBOS[selNumStr]))
+        ? GUACHARO_COMBOS[selNumStr]
+        : [];
+      const chosen = [];
+      const seen = new Set([selectedAnimal]);
+      for (const nm of fijosNames) {
+        if (!seen.has(nm) && catByName.has(nm)) {
+          seen.add(nm);
+          chosen.push({ obj: catByName.get(nm), isDirect: chosen.length < 2 });
+        }
+      }
+      for (const gn of guideSet) {
+        const obj = catByNum.get(gn);
+        if (obj && !seen.has(obj.name)) {
+          seen.add(obj.name);
+          chosen.push({ obj, isDirect: chosen.length < 2 });
+        }
+      }
+      if (chosen.length < 6 && selObj) {
+        const nVal = parseInt(selObj.num, 10);
+        if (!isNaN(nVal)) {
+          const extras = [(nVal + 1) % 76, (nVal + 10) % 76, (nVal + 20) % 76, (nVal + 36) % 76, (nVal + 5) % 76, (nVal + 15) % 76];
+          for (const ex of extras) {
+            const k = ex === 0 ? '0' : String(ex).padStart(2, '0');
+            const obj = catByNum.get(k);
+            if (obj && !seen.has(obj.name)) {
+              seen.add(obj.name);
+              chosen.push({ obj, isDirect: chosen.length < 2 });
+            }
+            if (chosen.length >= 6) break;
+          }
+        }
+      }
+      fallbackRows = chosen.slice(0, 6).map((item, idx) => ({
+        name: item.obj.name,
+        num: item.obj.num,
+        cnt: 0,
+        pct: item.isDirect ? (idx === 0 ? 88 : 82) : Math.max(52, 75 - idx * 5),
+        inGuide: item.isDirect,
+        inTrip: false,
+        isFallback: true,
+        isDirect: item.isDirect
+      }));
     }
     const displayRows = res.rows.length ? res.rows : fallbackRows;
 

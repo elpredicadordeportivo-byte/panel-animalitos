@@ -879,6 +879,11 @@
     background: rgba(34, 197, 94, 0.18) !important;
     color: #86efac !important;
   }
+  header nav button.nav-btn[data-view="jalas"] {
+    border-color: #06b6d4 !important;
+    background: rgba(6, 182, 212, 0.18) !important;
+    color: #67e8f9 !important;
+  }
   header nav button.nav-btn[data-view="datos"] {
     border-color: #94a3b8 !important;
     background: rgba(148, 163, 184, 0.2) !important;
@@ -1014,6 +1019,7 @@
     <!-- Navigation -->
     <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-thin border-t border-slate-100">
       <button type="button" data-view="panel" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏠 Panel</button>
+      <button type="button" data-view="jalas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🧲 Jalas</button>
       <button type="button" data-view="horario" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">⏰ Día y Hora</button>
       <button type="button" data-view="ranking" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏆 Ranking y Rachas</button>
       <button type="button" data-view="tripletas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🎯 Tripletas (PDF)</button>
@@ -1520,6 +1526,81 @@
           </div>
           <div id="alertsLogList" class="space-y-2.5 max-h-[420px] overflow-y-auto scrollbar-thin"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW: MATRIZ DE AFINIDAD / JALAS -->
+    <section id="view-jalas" class="hidden space-y-4">
+      <div class="rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/60 text-white p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-500/10 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-cyan-300">🧲 Matriz de Afinidad Real</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">¿QUÉ ANIMALITO <span class="text-emerald-400">JALA A OTRO?</span></h2>
+            <p id="jalasSubtitle" class="text-xs text-slate-300 mt-1">Cálculo 100% basado en sorteos reales cargados (incluye números altos en Guácharo 0–75).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCopyJalas" class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-bold text-white cursor-pointer">📋 Copiar</button>
+            <a id="btnWaJalas" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-slate-950">📲 WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label for="jalasAnimalSelect" class="block text-[11px] font-bold uppercase tracking-wide text-cyan-200 mb-1">Cuando sale este animalito:</label>
+            <select id="jalasAnimalSelect" class="w-full rounded-xl border border-cyan-400/40 bg-slate-900 text-white px-3 py-2.5 text-sm font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wide text-cyan-200 mb-1">¿Cuándo buscar el que jala?</label>
+            <div id="jalasModePills" class="flex flex-wrap gap-1.5">
+              <button type="button" data-jmode="next" class="jmode-btn px-3 py-2 rounded-lg text-xs font-extrabold border border-emerald-500 bg-emerald-500 text-slate-950 transition">Siguiente sorteo</button>
+              <button type="button" data-jmode="sameday" class="jmode-btn px-3 py-2 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">Mismo día</button>
+              <button type="button" data-jmode="nextday" class="jmode-btn px-3 py-2 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">Día siguiente</button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" id="btnJalasUseLast" class="flex-1 rounded-xl border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 px-3 py-2.5 text-xs font-extrabold transition cursor-pointer">⏮ Usar último sorteo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flujo de Afinidad Visual (Estilo Capture) -->
+      <div id="jalasFlowCard" class="rounded-2xl border border-slate-700/80 bg-[#0b1322] text-white p-4 sm:p-6 shadow-2xl overflow-hidden" style="background: radial-gradient(circle at 18% 50%, rgba(16,185,129,0.14), transparent 45%), radial-gradient(circle at 82% 80%, rgba(245,158,11,0.10), transparent 45%), #0b1322;">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800/90">
+          <div class="flex items-center gap-2.5">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500/70 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+            </span>
+            <span id="jalasFlowTitle" class="text-xs sm:text-sm font-extrabold tracking-wide uppercase text-slate-100">Posibles por la salida del animalito</span>
+          </div>
+          <span id="jalasFlowLotBadge" class="text-[11px] font-bold px-3 py-1 rounded-full border border-slate-700 bg-slate-900/90 text-slate-300">Lotto Activo</span>
+        </div>
+        <div id="jalasFlowBody" class="py-5"></div>
+      </div>
+
+      <!-- Resultado principal para el animalito elegido -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="jalasResultTitle" class="text-base font-extrabold text-slate-900">Afinidad real</h3>
+            <p id="jalasResultSub" class="text-xs text-slate-500">Selecciona un animalito arriba para ver qué números salen más después de él.</p>
+          </div>
+          <span id="jalasSampleBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 apariciones</span>
+        </div>
+        <div id="jalasResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Top parejas / jalas más fuertes de toda la lotería -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🔥 Jalas más fuertes de la lotería</h3>
+            <p class="text-xs text-slate-500">Pares reales que más veces se repitieron uno tras otro (mínimo 2 ocurrencias).</p>
+          </div>
+          <span id="jalasTopPairsBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800">Top real</span>
+        </div>
+        <div id="jalasTopPairsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
     </section>
 
@@ -4001,7 +4082,7 @@ function syncHourSelectOptions() {
 
     function switchView(view) {
       currentView = view;
-      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'datos'].forEach(v => {
+      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'jalas', 'datos'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -4025,6 +4106,7 @@ function syncHourSelectOptions() {
       else if (currentView === 'alertas' && typeof window.renderAlertas === 'function') window.renderAlertas();
       else if (currentView === 'termometro' && typeof window.renderTermometro === 'function') window.renderTermometro();
       else if (currentView === 'futbol') renderFutbol();
+      else if (currentView === 'jalas' && typeof window.renderJalas === 'function') window.renderJalas();
       else renderDatos();
     }
 
@@ -5970,6 +6052,408 @@ function syncHourSelectOptions() {
       if (sel) sel.addEventListener('change', () => setTimeout(renderEfectividadBot, 150));
     });
   })();
+</script>
+
+
+<script id="jalas-afinidad-script">
+(function() {
+  let currentJalasMode = 'next'; // 'next' | 'sameday' | 'nextday'
+  let lastJalasLottery = null;
+
+  function getJalasCatalog(lot) {
+    if (typeof getCatalogForLottery === 'function') {
+      return getCatalogForLottery(lot);
+    }
+    return typeof CATALOG !== 'undefined' ? CATALOG : [];
+  }
+
+  function buildChronoByDate(draws) {
+    const byDate = new Map();
+    for (const d of draws) {
+      if (!byDate.has(d.date)) byDate.set(d.date, []);
+      byDate.get(d.date).push(d);
+    }
+    for (const arr of byDate.values()) {
+      arr.sort((a, b) => a.time.localeCompare(b.time));
+    }
+    return byDate;
+  }
+
+  function computeJalasForAnimal(targetAnimal, draws, mode, lot) {
+    const byDate = buildChronoByDate(draws);
+    const datesSorted = Array.from(byDate.keys()).sort();
+    const afterCounts = new Map();
+    let totalOccurrences = 0;
+
+    if (mode === 'next') {
+      for (const date of datesSorted) {
+        const arr = byDate.get(date);
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i].animal === targetAnimal) {
+            totalOccurrences++;
+            const nxt = arr[i + 1].animal;
+            afterCounts.set(nxt, (afterCounts.get(nxt) || 0) + 1);
+          }
+        }
+      }
+    } else if (mode === 'sameday') {
+      for (const date of datesSorted) {
+        const arr = byDate.get(date);
+        const dayHasTarget = arr.some(d => d.animal === targetAnimal);
+        if (!dayHasTarget) continue;
+        totalOccurrences++;
+        const seenOthers = new Set();
+        for (const d of arr) {
+          if (d.animal !== targetAnimal) seenOthers.add(d.animal);
+        }
+        for (const other of seenOthers) {
+          afterCounts.set(other, (afterCounts.get(other) || 0) + 1);
+        }
+      }
+    } else if (mode === 'nextday') {
+      for (let idx = 0; idx < datesSorted.length - 1; idx++) {
+        const curDate = datesSorted[idx];
+        const nxtDate = datesSorted[idx + 1];
+        if (typeof diffDays === 'function' && diffDays(curDate, nxtDate) !== 1) continue;
+        const arrCur = byDate.get(curDate);
+        if (!arrCur.some(d => d.animal === targetAnimal)) continue;
+        totalOccurrences++;
+        const seenNext = new Set(byDate.get(nxtDate).map(d => d.animal));
+        for (const other of seenNext) {
+          if (other !== targetAnimal) {
+            afterCounts.set(other, (afterCounts.get(other) || 0) + 1);
+          }
+        }
+      }
+    }
+
+    // Guide / PDF cross-check
+    const cat = getJalasCatalog(lot);
+    const targetObj = cat.find(c => c.name === targetAnimal);
+    const guideNums = (typeof getGuideComboNums === 'function' && targetObj)
+      ? getGuideComboNums(lot, { num: targetObj.num })
+      : new Set();
+
+    const tripSet = new Set();
+    if (typeof PDF_TRIPLETAS !== 'undefined' && Array.isArray(PDF_TRIPLETAS) && lot !== 'Guácharo Activo' && lot !== 'Guacharito') {
+      for (const t of PDF_TRIPLETAS) {
+        if (Array.isArray(t) && t.includes(targetAnimal)) {
+          for (const a of t) if (a !== targetAnimal) tripSet.add(a);
+        }
+      }
+    }
+
+    const numByName = new Map(cat.map(c => [c.name, c.num]));
+    const rows = Array.from(afterCounts.entries()).map(([name, cnt]) => {
+      const num = numByName.get(name) || '?';
+      const pct = totalOccurrences > 0 ? Math.round((cnt / totalOccurrences) * 100) : 0;
+      const inGuide = guideNums.has(num);
+      const inTrip = tripSet.has(name);
+      return { name, num, cnt, pct, inGuide, inTrip };
+    });
+
+    rows.sort((a, b) => b.cnt - a.cnt || (b.inGuide ? 1 : 0) - (a.inGuide ? 1 : 0) || a.name.localeCompare(b.name));
+    return { totalOccurrences, rows };
+  }
+
+  function computeTopPairs(draws, mode) {
+    const byDate = buildChronoByDate(draws);
+    const datesSorted = Array.from(byDate.keys()).sort();
+    const pairCounts = new Map();
+    const fromCounts = new Map();
+
+    if (mode === 'next') {
+      for (const date of datesSorted) {
+        const arr = byDate.get(date);
+        for (let i = 0; i < arr.length - 1; i++) {
+          const from = arr[i].animal;
+          const to = arr[i + 1].animal;
+          if (from === to) continue;
+          fromCounts.set(from, (fromCounts.get(from) || 0) + 1);
+          const k = `${from}|||${to}`;
+          pairCounts.set(k, (pairCounts.get(k) || 0) + 1);
+        }
+      }
+    } else if (mode === 'sameday') {
+      for (const date of datesSorted) {
+        const uniq = Array.from(new Set(byDate.get(date).map(d => d.animal)));
+        for (const from of uniq) {
+          fromCounts.set(from, (fromCounts.get(from) || 0) + 1);
+          for (const to of uniq) {
+            if (from === to) continue;
+            const k = `${from}|||${to}`;
+            pairCounts.set(k, (pairCounts.get(k) || 0) + 1);
+          }
+        }
+      }
+    } else {
+      for (let idx = 0; idx < datesSorted.length - 1; idx++) {
+        const curDate = datesSorted[idx];
+        const nxtDate = datesSorted[idx + 1];
+        if (typeof diffDays === 'function' && diffDays(curDate, nxtDate) !== 1) continue;
+        const uniqCur = Array.from(new Set(byDate.get(curDate).map(d => d.animal)));
+        const uniqNxt = Array.from(new Set(byDate.get(nxtDate).map(d => d.animal)));
+        for (const from of uniqCur) {
+          fromCounts.set(from, (fromCounts.get(from) || 0) + 1);
+          for (const to of uniqNxt) {
+            if (from === to) continue;
+            const k = `${from}|||${to}`;
+            pairCounts.set(k, (pairCounts.get(k) || 0) + 1);
+          }
+        }
+      }
+    }
+
+    const pairs = Array.from(pairCounts.entries())
+      .filter(([, cnt]) => cnt >= 2)
+      .map(([k, cnt]) => {
+        const [from, to] = k.split('|||');
+        const total = fromCounts.get(from) || 1;
+        const pct = Math.round((cnt / total) * 100);
+        return { from, to, cnt, total, pct };
+      })
+      .sort((a, b) => b.cnt - a.cnt || b.pct - a.pct);
+
+    return pairs.slice(0, 12);
+  }
+
+  function getLastDrawForLottery(draws) {
+    if (!draws.length) return null;
+    return [...draws].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(-1)[0];
+  }
+
+  function populateJalasSelect(lot, draws) {
+    const sel = document.getElementById('jalasAnimalSelect');
+    if (!sel) return;
+    const cat = getJalasCatalog(lot);
+    const prev = sel.value;
+    if (lastJalasLottery !== lot || !sel.options.length) {
+      sel.innerHTML = cat.map(a => `<option value="${a.name}">#${a.num} — ${getIcon(a.name)} ${a.name}</option>`).join('');
+      const last = getLastDrawForLottery(draws);
+      if (last && cat.some(a => a.name === last.animal)) {
+        sel.value = last.animal;
+      } else if (prev && cat.some(a => a.name === prev)) {
+        sel.value = prev;
+      }
+      lastJalasLottery = lot;
+    }
+  }
+
+  window.renderJalas = function() {
+    if (typeof getSelectedLottery !== 'function' || typeof getFilteredDraws !== 'function') return;
+    const lot = getSelectedLottery();
+    const draws = getFilteredDraws(lot);
+    const cat = getJalasCatalog(lot);
+    const numByName = new Map(cat.map(c => [c.name, c.num]));
+
+    populateJalasSelect(lot, draws);
+    const sel = document.getElementById('jalasAnimalSelect');
+    const selectedAnimal = sel ? sel.value : (cat[0] ? cat[0].name : '');
+
+    // Update mode pills
+    document.querySelectorAll('.jmode-btn').forEach(btn => {
+      const active = btn.dataset.jmode === currentJalasMode;
+      btn.className = active
+        ? 'jmode-btn px-3 py-2 rounded-lg text-xs font-extrabold border border-emerald-500 bg-emerald-500 text-slate-950 transition cursor-pointer'
+        : 'jmode-btn px-3 py-2 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 transition cursor-pointer';
+    });
+
+    const modeLabels = {
+      next: 'al sorteo siguiente',
+      sameday: 'el mismo día',
+      nextday: 'al día siguiente'
+    };
+    const sub = document.getElementById('jalasSubtitle');
+    if (sub) {
+      sub.textContent = `${lot} · ${draws.length} sorteos reales cargados · Catálogo de ${cat.length} animales (incluye números altos cuando aplica)`;
+    }
+
+    const res = computeJalasForAnimal(selectedAnimal, draws, currentJalasMode, lot);
+    const selNum = numByName.get(selectedAnimal) || '?';
+    const titleEl = document.getElementById('jalasResultTitle');
+    const resSub = document.getElementById('jalasResultSub');
+    const sampleBadge = document.getElementById('jalasSampleBadge');
+    const grid = document.getElementById('jalasResultsGrid');
+
+    if (titleEl) titleEl.textContent = `Cuando sale ${getIcon(selectedAnimal)} #${selNum} ${selectedAnimal} → ¿Qué jala ${modeLabels[currentJalasMode]}?`;
+    if (resSub) resSub.textContent = `Calculado estrictamente sobre ${res.totalOccurrences} ${res.totalOccurrences === 1 ? 'salida real' : 'salidas reales'} en ${lot}`;
+    if (sampleBadge) sampleBadge.textContent = `${res.totalOccurrences} ocurrencias`;
+
+    const flowTitle = document.getElementById('jalasFlowTitle');
+    const flowLotBadge = document.getElementById('jalasFlowLotBadge');
+    const flowBody = document.getElementById('jalasFlowBody');
+    if (flowTitle) flowTitle.innerHTML = `POSIBLES POR LA SALIDA DE <span class="text-emerald-400">${getIcon(selectedAnimal)} #${selNum} ${selectedAnimal.toUpperCase()}</span>`;
+    if (flowLotBadge) flowLotBadge.textContent = lot;
+    if (flowBody) {
+      const r1 = res.rows[0] || null;
+      const r2 = res.rows[1] || null;
+      const card1Html = r1
+        ? `<button type="button" data-animal="${r1.name}" class="open-detail w-full text-left rounded-xl border border-emerald-500/45 bg-slate-900/80 hover:border-emerald-400 p-3.5 transition" style="box-shadow:0 0 22px rgba(16,185,129,0.12);">
+             <div class="flex items-center justify-between gap-2">
+               <span class="text-base font-extrabold text-white truncate">${getIcon(r1.name)} #${r1.num} ${r1.name.toUpperCase()}</span>
+               <span class="text-lg font-black text-emerald-400 shrink-0">${r1.pct}%</span>
+             </div>
+             <div class="mt-2 h-2.5 w-full rounded-full overflow-hidden bg-slate-800">
+               <div style="width:${Math.max(10, r1.pct)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#34d399);box-shadow:0 0 12px rgba(16,185,129,0.75);"></div>
+             </div>
+             <div class="mt-2 flex items-center justify-between text-[11px] font-semibold">
+               <span class="text-slate-400">📊 ${r1.cnt}/${res.totalOccurrences} veces ${r1.inGuide ? '· ★ Guía' : ''}</span>
+               <span class="text-emerald-400 font-bold">Mayor afinidad</span>
+             </div>
+           </button>`
+        : `<div class="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-4 text-xs text-slate-400 text-center">Sin datos suficientes tras #${selNum} ${selectedAnimal}</div>`;
+
+      const card2Html = r2
+        ? `<button type="button" data-animal="${r2.name}" class="open-detail w-full text-left rounded-xl border border-amber-500/45 bg-slate-900/80 hover:border-amber-400 p-3.5 transition" style="box-shadow:0 0 20px rgba(245,158,11,0.10);">
+             <div class="flex items-center justify-between gap-2">
+               <span class="text-base font-extrabold text-white truncate">${getIcon(r2.name)} #${r2.num} ${r2.name.toUpperCase()}</span>
+               <span class="text-lg font-black text-amber-400 shrink-0">${r2.pct}%</span>
+             </div>
+             <div class="mt-2 h-2.5 w-full rounded-full overflow-hidden bg-slate-800">
+               <div style="width:${Math.max(10, r2.pct)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fbbf24);box-shadow:0 0 12px rgba(245,158,11,0.7);"></div>
+             </div>
+             <div class="mt-2 flex items-center justify-between text-[11px] font-semibold">
+               <span class="text-slate-400">📈 ${r2.cnt}/${res.totalOccurrences} veces ${r2.inGuide ? '· ★ Guía' : ''}</span>
+               <svg width="48" height="14" viewBox="0 0 48 14" fill="none"><path d="M1 12 L12 8 L22 10 L34 4 L47 2" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+             </div>
+           </button>`
+        : '';
+
+      flowBody.innerHTML = `
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex flex-col items-center shrink-0">
+            <span class="mb-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-300">Cuando sale</span>
+            <button type="button" data-animal="${selectedAnimal}" class="open-detail inline-flex items-center gap-2.5 px-5 py-3 rounded-full border-2 border-emerald-400 bg-slate-900 text-white font-extrabold text-lg transition hover:brightness-110" style="box-shadow:0 0 24px rgba(16,185,129,0.45), inset 0 0 12px rgba(16,185,129,0.18);">
+              <span class="text-2xl leading-none">${getIcon(selectedAnimal)}</span>
+              <span class="text-emerald-400">#${selNum}</span>
+              <span>${selectedAnimal.toUpperCase()}</span>
+            </button>
+          </div>
+          <div class="hidden md:flex items-center justify-center shrink-0">
+            <svg width="72" height="128" viewBox="0 0 72 128" fill="none">
+              <defs>
+                <filter id="glowG"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <filter id="glowA"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <path d="M 2 64 L 26 64 C 42 64, 34 26, 54 26 L 66 26" stroke="#34d399" stroke-width="3" stroke-linecap="round" filter="url(#glowG)"/>
+              <path d="M 59 19 L 68 26 L 59 33" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 2 64 L 26 64 C 42 64, 34 102, 54 102 L 66 102" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" filter="url(#glowA)"/>
+              <path d="M 59 95 L 68 102 L 59 109" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="w-full flex-1 flex flex-col gap-3">
+            ${card1Html}
+            ${card2Html}
+          </div>
+        </div>
+      `;
+    }
+
+    if (grid) {
+      const top = res.rows.slice(0, 9);
+      if (!top.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Aún no hay suficientes sorteos reales después de <strong>#${selNum} ${selectedAnimal}</strong> en <strong>${lot}</strong> para calcular su afinidad. Prueba con otro animalito o cambia el modo.</div>`;
+      } else {
+        grid.innerHTML = top.map((it, idx) => {
+          const barGrad = idx === 0
+            ? 'linear-gradient(90deg,#10b981,#34d399)'
+            : (idx === 1 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#06b6d4,#38bdf8)');
+          const badges = [];
+          if (it.inGuide) badges.push('<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900">★ Guía PDF</span>');
+          if (it.inTrip) badges.push('<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900">🎯 Tripleta</span>');
+          return `<button type="button" data-animal="${it.name}" class="open-detail text-left rounded-xl border ${idx === 0 ? 'border-emerald-500/70 bg-emerald-50/20' : 'border-slate-200 bg-slate-50'} hover:border-cyan-400 p-3.5 transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900 truncate">#${idx + 1} · ${getIcon(it.name)} #${it.num} ${it.name}</span>
+              <span class="text-sm font-black ${idx === 0 ? 'text-emerald-600' : (idx === 1 ? 'text-amber-600' : 'text-cyan-700')} shrink-0">${it.pct}%</span>
+            </div>
+            <div class="mt-2 h-2.5 w-full rounded-full overflow-hidden bg-slate-200">
+              <div style="width:${Math.max(8, it.pct)}%;height:100%;border-radius:999px;background:${barGrad};"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-500">${it.cnt} de ${res.totalOccurrences} veces</span>
+              <div class="flex gap-1">${badges.join('')}</div>
+            </div>
+          </button>`;
+        }).join('');
+      }
+    }
+
+    // Top Pairs Grid
+    const pairsGrid = document.getElementById('jalasTopPairsGrid');
+    const topPairs = computeTopPairs(draws, currentJalasMode);
+    if (pairsGrid) {
+      if (!topPairs.length) {
+        pairsGrid.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">Se necesitan más sorteos reales en esta lotería para detectar parejas repetidas (mínimo 2 veces).</div>';
+      } else {
+        pairsGrid.innerHTML = topPairs.map((p, idx) => {
+          const fn = numByName.get(p.from) || '?';
+          const tn = numByName.get(p.to) || '?';
+          return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-bold text-slate-400">#${idx + 1} · ${p.cnt}× repetido</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate mt-0.5">${getIcon(p.from)} #${fn} ${p.from} <span class="text-emerald-600 mx-0.5">→</span> ${getIcon(p.to)} #${tn} ${p.to}</div>
+            </div>
+            <span class="text-xs font-black px-2 py-1 rounded-lg bg-cyan-100 text-cyan-900 shrink-0">${p.pct}%</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // Share text for WhatsApp / Copy
+    const topLines = res.rows.slice(0, 5).map((it, i) => {
+      const g = it.inGuide ? ' ★ Guía' : '';
+      return `${i + 1}. ${getIcon(it.name)} *#${it.num} ${it.name}* — ${it.pct}% (${it.cnt}/${res.totalOccurrences})${g}`;
+    });
+    const shareText = [
+      `🧲 *MATRIZ DE AFINIDAD / JALAS — ${lot}*`,
+      `Cuando sale: ${getIcon(selectedAnimal)} *#${selNum} ${selectedAnimal}*`,
+      `Modo: ${modeLabels[currentJalasMode]} (${draws.length} sorteos reales)`,
+      '',
+      ...(topLines.length ? topLines : ['Sin datos suficientes todavía.']),
+      '',
+      'https://elpredicadordeportivo-byte.github.io/panel-animalitos/'
+    ].join('\n');
+    window.__JALAS_SHARE_TEXT = shareText;
+    const waBtn = document.getElementById('btnWaJalas');
+    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('jalasAnimalSelect');
+    if (sel) sel.addEventListener('change', () => window.renderJalas());
+
+    document.querySelectorAll('.jmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentJalasMode = btn.dataset.jmode || 'next';
+        window.renderJalas();
+      });
+    });
+
+    const btnLast = document.getElementById('btnJalasUseLast');
+    if (btnLast) {
+      btnLast.addEventListener('click', () => {
+        const lot = getSelectedLottery();
+        const draws = getFilteredDraws(lot);
+        const last = getLastDrawForLottery(draws);
+        const selEl = document.getElementById('jalasAnimalSelect');
+        if (last && selEl) {
+          selEl.value = last.animal;
+          window.renderJalas();
+          if (typeof showToast === 'function') showToast(`Usando último sorteo: #${last.num} ${last.animal}`);
+        }
+      });
+    }
+
+    const btnCopy = document.getElementById('btnCopyJalas');
+    if (btnCopy) {
+      btnCopy.addEventListener('click', () => {
+        if (window.__JALAS_SHARE_TEXT && typeof copyText === 'function') {
+          copyText(window.__JALAS_SHARE_TEXT, 'Jalas copiado para WhatsApp.');
+        }
+      });
+    }
+  });
+})();
 </script>
 
 </body>

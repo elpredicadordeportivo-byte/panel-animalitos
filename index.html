@@ -884,6 +884,11 @@
     background: rgba(6, 182, 212, 0.18) !important;
     color: #67e8f9 !important;
   }
+  header nav button.nav-btn[data-view="simulador"] {
+    border-color: #34d399 !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #6ee7b7 !important;
+  }
   header nav button.nav-btn[data-view="datos"] {
     border-color: #94a3b8 !important;
     background: rgba(148, 163, 184, 0.2) !important;
@@ -1020,6 +1025,7 @@
     <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-thin border-t border-slate-100">
       <button type="button" data-view="panel" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏠 Panel</button>
       <button type="button" data-view="jalas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🧲 Jalas</button>
+      <button type="button" data-view="simulador" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">📊 Simulador</button>
       <button type="button" data-view="horario" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">⏰ Día y Hora</button>
       <button type="button" data-view="ranking" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏆 Ranking y Rachas</button>
       <button type="button" data-view="tripletas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🎯 Tripletas (PDF)</button>
@@ -1601,6 +1607,120 @@
           <span id="jalasTopPairsBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800">Top real</span>
         </div>
         <div id="jalasTopPairsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SIMULADOR / BACKTESTING -->
+    <section id="view-simulador" class="hidden space-y-4">
+      <div class="rounded-2xl border border-cyan-400/35 bg-[#0b1322] text-white p-5 shadow-2xl overflow-hidden" style="background: radial-gradient(circle at 20% 10%, rgba(6,182,212,0.16), transparent 45%), radial-gradient(circle at 80% 90%, rgba(16,185,129,0.14), transparent 45%), #0b1322;">
+        <div class="flex flex-col items-center text-center mb-5">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-500/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-cyan-300">● NUEVA FUNCIÓN</span>
+          <h2 class="mt-2.5 text-2xl sm:text-3xl font-black tracking-tight text-white">SIMULADOR <span class="text-emerald-400">BACKTESTING</span></h2>
+          <p class="mt-1 text-xs sm:text-sm font-semibold text-amber-400">Prueba tu estrategia con datos reales</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+          <div>
+            <label for="simStrategySelect" class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Estrategia</label>
+            <select id="simStrategySelect" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white px-3 py-2 text-xs font-bold">
+              <option value="cold3" selected>Top 3 más atrasados</option>
+              <option value="hot3">Top 3 más calientes</option>
+              <option value="hot5">Top 5 más calientes</option>
+            </select>
+          </div>
+          <div>
+            <label for="simDaysSelect" class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Período</label>
+            <select id="simDaysSelect" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white px-3 py-2 text-xs font-bold">
+              <option value="7">Últimos 7 días</option>
+              <option value="15" selected>Últimos 15 días</option>
+              <option value="all">Todo el historial</option>
+            </select>
+          </div>
+          <div>
+            <label for="simStakeInput" class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Apuesta x animal ($)</label>
+            <input id="simStakeInput" type="number" min="0.1" step="0.5" value="1" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="simPayoutInput" class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Pago acierto (×)</label>
+            <input id="simPayoutInput" type="number" min="1" step="1" value="30" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+
+        <!-- Main Glass Card (matching image_770e68.jpg) -->
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/75 p-4 sm:p-5 space-y-4" style="box-shadow: 0 0 30px rgba(16,185,129,0.08);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-white">Simulación de Estrategia</span>
+            <span id="simActivePill" class="text-[11px] font-bold px-3 py-1 rounded-full border border-amber-400/50 bg-amber-500/15 text-amber-300">Top 3 más atrasados (15 días)</span>
+          </div>
+
+          <!-- Estrategia activa: cuáles animales jugar hoy -->
+          <div id="simActivePicksBox" class="rounded-xl border border-emerald-500/35 bg-slate-950/70 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="simActivePicksTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">🎯 Estrategia a usar ahora</span>
+              <span id="simActivePicksSub" class="text-[10.5px] font-semibold text-slate-400">Calculado con todos tus resultados reales</span>
+            </div>
+            <div id="simActivePicksList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="relative h-56 sm:h-64 w-full">
+            <canvas id="simEquityChart"></canvas>
+          </div>
+
+          <!-- 3 KPI Boxes -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="rounded-xl border border-slate-700/80 bg-slate-950/60 p-3">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                <span>Aciertos</span>
+                <span class="text-emerald-400">↗</span>
+              </div>
+              <div id="simKpiHits" class="mt-1 text-lg sm:text-2xl font-black text-white">0/0</div>
+            </div>
+            <div class="rounded-xl border-2 border-emerald-400/70 bg-emerald-500/10 p-3" style="box-shadow: 0 0 18px rgba(16,185,129,0.18);">
+              <div class="text-[11px] font-semibold text-emerald-200">Efectividad</div>
+              <div id="simKpiPct" class="mt-1 text-lg sm:text-2xl font-black text-white">0%</div>
+            </div>
+            <div class="rounded-xl border border-slate-700/80 bg-slate-950/60 p-3">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                <span>Balance</span>
+                <span class="w-4 h-4 rounded-full border border-amber-400 text-amber-400 inline-flex items-center justify-center text-[10px] font-bold">$</span>
+              </div>
+              <div id="simKpiBalance" class="mt-1 text-lg sm:text-2xl font-black text-emerald-400">$0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p id="simFootnote" class="text-[11px] text-slate-400">Basado 100% en tus sorteos reales cargados (incluye números altos en Guácharo).</p>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnCopySim" class="rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 text-xs font-bold cursor-pointer">📋 Copiar</button>
+              <a id="btnWaSim" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 text-xs font-extrabold">📲 WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose día por día -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📋 Desglose real día por día</h3>
+            <p class="text-xs text-slate-500">Cada día selecciona los animales usando solo la información previa (sin trampa de futuro).</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500 bg-slate-50">
+                <th class="py-2 px-3 font-semibold">Fecha</th>
+                <th class="py-2 px-3 font-semibold">Jugados</th>
+                <th class="py-2 px-3 font-semibold text-center">Aciertos</th>
+                <th class="py-2 px-3 font-semibold text-right">Resultado</th>
+                <th class="py-2 px-3 font-semibold text-right">Acumulado</th>
+              </tr>
+            </thead>
+            <tbody id="simDailyBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -4082,7 +4202,7 @@ function syncHourSelectOptions() {
 
     function switchView(view) {
       currentView = view;
-      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'jalas', 'datos'].forEach(v => {
+      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'jalas', 'simulador', 'datos'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -4107,6 +4227,7 @@ function syncHourSelectOptions() {
       else if (currentView === 'termometro' && typeof window.renderTermometro === 'function') window.renderTermometro();
       else if (currentView === 'futbol') renderFutbol();
       else if (currentView === 'jalas' && typeof window.renderJalas === 'function') window.renderJalas();
+      else if (currentView === 'simulador' && typeof window.renderSimulador === 'function') window.renderSimulador();
       else renderDatos();
     }
 
@@ -6452,6 +6573,238 @@ function syncHourSelectOptions() {
         }
       });
     }
+  });
+})();
+</script>
+
+
+<script id="simulador-backtesting-script">
+(function() {
+  let simChartInst = null;
+
+  function runBacktest(draws, cat, strategy, daysLimit, stake, payout) {
+    const byDate = new Map();
+    for (const d of draws) {
+      if (!byDate.has(d.date)) byDate.set(d.date, []);
+      byDate.get(d.date).push(d);
+    }
+    const allDates = Array.from(byDate.keys()).sort();
+    if (allDates.length < 2) return { rows: [], totalHits: 0, totalDays: 0, balance: 0 };
+
+    const targetDates = (daysLimit === 'all') ? allDates.slice(1) : allDates.slice(-Number(daysLimit));
+    const pickCount = strategy === 'hot5' ? 5 : 3;
+
+    const rows = [];
+    let balance = 0;
+    let totalHits = 0;
+    let totalDrawsEvaluated = 0;
+
+    for (const curDate of targetDates) {
+      const priorDraws = draws.filter(d => d.date < curDate);
+      if (!priorDraws.length) continue;
+
+      const dayDraws = byDate.get(curDate) || [];
+      if (!dayDraws.length) continue;
+
+      const counts = new Map();
+      const lastSeen = new Map();
+      for (const d of priorDraws) {
+        counts.set(d.animal, (counts.get(d.animal) || 0) + 1);
+        const prev = lastSeen.get(d.animal);
+        if (!prev || d.date > prev) lastSeen.set(d.animal, d.date);
+      }
+
+      const ranked = cat.map(c => {
+        const ls = lastSeen.get(c.name) || null;
+        const gap = ls && typeof diffDays === 'function' ? diffDays(ls, curDate) : 999;
+        return { name: c.name, num: c.num, count: counts.get(c.name) || 0, gap };
+      });
+
+      if (strategy === 'cold3') {
+        ranked.sort((a, b) => b.gap - a.gap || a.count - b.count);
+      } else {
+        ranked.sort((a, b) => b.count - a.count || a.gap - b.gap);
+      }
+
+      const picks = ranked.slice(0, pickCount);
+      const pickNames = new Set(picks.map(p => p.name));
+      const hits = dayDraws.filter(d => pickNames.has(d.animal)).length;
+      const cost = picks.length * stake;
+      const won = hits * stake * payout;
+      const net = won - cost;
+      balance += net;
+      totalHits += hits;
+      totalDrawsEvaluated++;
+
+      rows.push({ date: curDate, picks, hits, cost, won, net, balance });
+    }
+
+    return { rows, totalHits, totalDays: totalDrawsEvaluated, balance };
+  }
+
+  window.renderSimulador = function() {
+    if (typeof getSelectedLottery !== 'function' || typeof getFilteredDraws !== 'function') return;
+    const lot = getSelectedLottery();
+    const draws = getFilteredDraws(lot);
+    const cat = typeof getCatalogForLottery === 'function' ? getCatalogForLottery(lot) : CATALOG;
+
+    const strategy = document.getElementById('simStrategySelect')?.value || 'cold3';
+    const daysVal = document.getElementById('simDaysSelect')?.value || '15';
+    const stake = Math.max(0.1, Number(document.getElementById('simStakeInput')?.value || 1));
+    const payout = Math.max(1, Number(document.getElementById('simPayoutInput')?.value || 30));
+
+    const stratLabel = strategy === 'cold3' ? 'Top 3 más atrasados' : (strategy === 'hot3' ? 'Top 3 más calientes' : 'Top 5 más calientes');
+    const daysLabel = daysVal === 'all' ? 'Todo el historial' : `${daysVal} días`;
+    // Calcular los animales actuales para la estrategia elegida (con TODO el historial real hasta hoy)
+    const nowCounts = new Map();
+    const nowLastSeen = new Map();
+    const maxDrawDate = draws.length ? draws.reduce((mx, d) => d.date > mx ? d.date : mx, draws[0].date) : '';
+    for (const d of draws) {
+      nowCounts.set(d.animal, (nowCounts.get(d.animal) || 0) + 1);
+      const prev = nowLastSeen.get(d.animal);
+      if (!prev || d.date > prev) nowLastSeen.set(d.animal, d.date);
+    }
+    const nowRanked = cat.map(c => {
+      const ls = nowLastSeen.get(c.name) || null;
+      const gap = (ls && maxDrawDate && typeof diffDays === 'function') ? diffDays(ls, maxDrawDate) : 999;
+      return { name: c.name, num: c.num, count: nowCounts.get(c.name) || 0, gap };
+    });
+    if (strategy === 'cold3') {
+      nowRanked.sort((a, b) => b.gap - a.gap || a.count - b.count);
+    } else {
+      nowRanked.sort((a, b) => b.count - a.count || a.gap - b.gap);
+    }
+    const nowPickCount = strategy === 'hot5' ? 5 : 3;
+    const nowPicks = nowRanked.slice(0, nowPickCount);
+
+    const picksTitleEl = document.getElementById('simActivePicksTitle');
+    const picksListEl = document.getElementById('simActivePicksList');
+    if (picksTitleEl) {
+      picksTitleEl.textContent = strategy === 'cold3'
+        ? `❄️ Animales a jugar hoy (Top 3 más atrasados en ${lot})`
+        : `🔥 Animales a jugar hoy (${stratLabel} en ${lot})`;
+    }
+    if (picksListEl) {
+      picksListEl.innerHTML = nowPicks.map((p, i) => {
+        const meta = strategy === 'cold3'
+          ? (p.gap >= 999 ? 'sin salir' : `${p.gap}d atraso`)
+          : `${p.count} sal.`;
+        const borderCls = i === 0 ? 'border-emerald-400/70 bg-emerald-500/15' : 'border-amber-400/50 bg-slate-900/90';
+        return `<button type="button" data-animal="${p.name}" class="open-detail inline-flex items-center gap-2 rounded-full border ${borderCls} px-3.5 py-2 text-xs font-extrabold text-white hover:brightness-110 transition">
+          <span class="text-base leading-none">${getIcon(p.name)}</span>
+          <span class="text-emerald-300">#${p.num}</span>
+          <span>${p.name}</span>
+          <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-950/70 text-amber-300">${meta}</span>
+        </button>`;
+      }).join('');
+    }
+
+    const pill = document.getElementById('simActivePill');
+    if (pill) pill.textContent = `${stratLabel} (${daysLabel})`;
+
+    const res = runBacktest(draws, cat, strategy, daysVal, stake, payout);
+    const daysWithHit = res.rows.filter(r => r.hits > 0).length;
+    const effPct = res.totalDays ? Math.round((daysWithHit / res.totalDays) * 100) : 0;
+
+    const kHits = document.getElementById('simKpiHits');
+    const kPct = document.getElementById('simKpiPct');
+    const kBal = document.getElementById('simKpiBalance');
+    if (kHits) kHits.textContent = `${daysWithHit}/${res.totalDays}`;
+    if (kPct) kPct.textContent = `${effPct}%`;
+    if (kBal) {
+      const sign = res.balance > 0 ? '+' : '';
+      kBal.textContent = `${sign}$${res.balance.toFixed(0)}`;
+      kBal.className = `mt-1 text-lg sm:text-2xl font-black ${res.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    const fn = document.getElementById('simFootnote');
+    if (fn) fn.textContent = `${lot} · ${res.totalDays} días simulados · ${res.totalHits} aciertos totales · Apuesta $${stake} × pago ${payout}×`;
+
+    // Chart
+    const canvas = document.getElementById('simEquityChart');
+    if (canvas && window.Chart) {
+      if (simChartInst) simChartInst.destroy();
+      const labels = res.rows.map(r => typeof formatDayMonth === 'function' ? formatDayMonth(r.date) : r.date);
+      const dataPts = res.rows.map(r => Number(r.balance.toFixed(2)));
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 220);
+      grad.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+      grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+      simChartInst = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Balance acumulado ($)',
+            data: dataPts,
+            borderColor: '#34d399',
+            backgroundColor: grad,
+            borderWidth: 3,
+            pointBackgroundColor: '#38bdf8',
+            pointBorderColor: '#0b1322',
+            pointRadius: 4,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+            y: { ticks: { color: '#94a3b8', callback: v => '$' + v }, grid: { color: 'rgba(148,163,184,0.12)' } }
+          }
+        }
+      });
+    }
+
+    // Daily table
+    const tbody = document.getElementById('simDailyBody');
+    if (tbody) {
+      if (!res.rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-500">Se necesitan al menos 2 días de sorteos reales en esta lotería para simular.</td></tr>';
+      } else {
+        tbody.innerHTML = [...res.rows].reverse().map(r => {
+          const picksTxt = r.picks.map(p => `${getIcon(p.name)} #${p.num} ${p.name}`).join(' · ');
+          const netCls = r.net >= 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+          const balCls = r.balance >= 0 ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold';
+          return `<tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold whitespace-nowrap">${typeof formatShortDate === 'function' ? formatShortDate(r.date) : r.date}</td>
+            <td class="py-2 px-3 text-slate-700">${picksTxt}</td>
+            <td class="py-2 px-3 text-center font-bold">${r.hits > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${r.hits}✓</span>` : '0'}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap ${netCls}">${r.net > 0 ? '+' : ''}$${r.net.toFixed(0)}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap ${balCls}">${r.balance > 0 ? '+' : ''}$${r.balance.toFixed(0)}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    const shareText = [
+      `📊 *SIMULADOR BACKTESTING — ${lot}*`,
+      `Estrategia: ${stratLabel} (${daysLabel})`,
+      `✅ Aciertos (días): ${daysWithHit}/${res.totalDays} (${effPct}%)`,
+      `💰 Balance final: ${res.balance > 0 ? '+' : ''}$${res.balance.toFixed(0)} (apuesta $${stake}, pago ${payout}×)`,
+      '',
+      'https://elpredicadordeportivo-byte.github.io/panel-animalitos/'
+    ].join('\n');
+    window.__SIM_SHARE_TEXT = shareText;
+    const waBtn = document.getElementById('btnWaSim');
+    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ['simStrategySelect', 'simDaysSelect', 'simStakeInput', 'simPayoutInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => window.renderSimulador());
+      if (el && el.tagName === 'INPUT') el.addEventListener('input', () => window.renderSimulador());
+    });
+    const cpy = document.getElementById('btnCopySim');
+    if (cpy) cpy.addEventListener('click', () => {
+      if (window.__SIM_SHARE_TEXT && typeof copyText === 'function') {
+        copyText(window.__SIM_SHARE_TEXT, 'Simulación copiada para WhatsApp.');
+      }
+    });
   });
 })();
 </script>

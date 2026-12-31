@@ -93,7 +93,32 @@
     /* Acento sutil en modo oscuro */
     body.dark-theme .bg-white.rounded-2xl { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); }
 
-  </style>
+    .nav-yt-link {
+    border-radius: 9999px !important;
+    padding: 7px 14px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    border: 1.5px solid #ef4444 !important;
+    background: rgba(239, 68, 68, 0.20) !important;
+    color: #fca5a5 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    width: 100%;
+    justify-content: flex-start !important;
+    transition: transform 0.15s ease, filter 0.15s ease !important;
+  }
+  .nav-yt-link:hover {
+    filter: brightness(1.2) !important;
+    transform: translateY(-1px) !important;
+  }
+  body:not(.dark-theme) .nav-yt-link {
+    color: #b91c1c !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+  }
+</style>
 
 <style id="android-mobile-polish">
   html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
@@ -889,6 +914,16 @@
     background: rgba(16, 185, 129, 0.22) !important;
     color: #6ee7b7 !important;
   }
+  header nav button.nav-btn[data-view="seguimiento"] {
+    border-color: #eab308 !important;
+    background: rgba(234, 179, 8, 0.18) !important;
+    color: #fde047 !important;
+  }
+  header nav button.nav-btn[data-view="comparador"] {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.20) !important;
+    color: #7dd3fc !important;
+  }
   header nav button.nav-btn[data-view="datos"] {
     border-color: #94a3b8 !important;
     background: rgba(148, 163, 184, 0.2) !important;
@@ -1084,14 +1119,17 @@
       <button type="button" data-view="simulador" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">📊 Simulador</button>
       <button type="button" data-view="termometro" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🌡 Termómetro</button>
       <button type="button" data-view="tripletas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🎯 Tripletas (PDF)</button>
+      <button type="button" data-view="comparador" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🔀 Comparador</button>
       <div id="navMoreWrap" style="position:relative;display:inline-flex;align-items:center;">
         <button type="button" id="btnNavMore" class="nav-more-btn" aria-expanded="false" aria-haspopup="true">☰ Más ▾</button>
         <div id="navMoreMenu" class="hidden" role="menu">
+          <button type="button" data-view="seguimiento" class="nav-btn nav-drop-item">⭐ Seguimiento</button>
           <button type="button" data-view="horario" class="nav-btn nav-drop-item">⏰ Día y Hora</button>
           <button type="button" data-view="ranking" class="nav-btn nav-drop-item">🏆 Ranking y Rachas</button>
           <button type="button" data-view="alertas" class="nav-btn nav-drop-item">🔔 Alertas</button>
           <button type="button" data-view="futbol" class="nav-btn nav-drop-item">⚽ Fútbol Parley</button>
           <button type="button" data-view="datos" class="nav-btn nav-drop-item">🗂 Datos internos</button>
+          <a href="https://www.youtube.com/@rapronosticos" target="_blank" rel="noopener noreferrer" class="nav-yt-link">▶️ YouTube</a>
         </div>
       </div>
     </nav>
@@ -1782,6 +1820,133 @@
             <tbody id="simDailyBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW: SEGUIMIENTO PERSONAL -->
+    <section id="view-seguimiento" class="hidden space-y-4">
+      <div class="rounded-2xl border border-amber-400/40 bg-[#0b1322] text-white p-5 shadow-2xl" style="background: radial-gradient(circle at 18% 20%, rgba(234,179,8,0.14), transparent 45%), radial-gradient(circle at 82% 80%, rgba(16,185,129,0.12), transparent 45%), #0b1322;">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/10 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-300">⭐ Seguimiento Personal</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">MIS <span class="text-amber-400">FIJADOS</span></h2>
+            <p class="text-xs text-slate-300 mt-1">Fija hasta 5 animalitos y 5 equipos de fútbol para ver sus estadísticas y alertas en un solo vistazo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCopySeg" class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-bold text-white cursor-pointer">📋 Copiar</button>
+            <a id="btnWaSeg" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-slate-950">📲 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mis Animalitos Fijados -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🐾 Mis Animalitos (máx. 5)</h3>
+            <p id="segAnimalsSub" class="text-xs text-slate-500">Se sincroniza automáticamente con tus favoritos y con los números altos de Guácharo Activo.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="segAddAnimalSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold"></select>
+            <button type="button" id="btnSegAddAnimal" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-extrabold cursor-pointer">+ Fijar</button>
+          </div>
+        </div>
+        <div id="segAnimalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Mis Equipos de Fútbol Fijados -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">⚽ Mis Equipos de Fútbol (máx. 5)</h3>
+            <p class="text-xs text-slate-500">Consulta rápido si juegan hoy o en la próxima jornada.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="segAddTeamSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+              <option value="FC Barcelona">FC Barcelona (LaLiga)</option>
+              <option value="Real Madrid">Real Madrid (LaLiga)</option>
+              <option value="Atlético Madrid">Atlético Madrid (LaLiga)</option>
+              <option value="Real Betis">Real Betis (LaLiga)</option>
+              <option value="Sevilla FC">Sevilla FC (LaLiga)</option>
+              <option value="Arsenal">Arsenal (Premier)</option>
+              <option value="Man City">Man City (Premier)</option>
+              <option value="Liverpool">Liverpool (Premier)</option>
+              <option value="Chelsea">Chelsea (Premier)</option>
+              <option value="Lazio">Lazio (Serie A)</option>
+              <option value="Inter de Milán">Inter de Milán (Serie A)</option>
+              <option value="AC Milan">AC Milan (Serie A)</option>
+              <option value="Juventus">Juventus (Serie A)</option>
+            </select>
+            <button type="button" id="btnSegAddTeam" class="rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 text-xs font-extrabold cursor-pointer">+ Fijar</button>
+          </div>
+        </div>
+        <div id="segTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: COMPARADOR DE LOTERÍAS -->
+    <section id="view-comparador" class="hidden space-y-4">
+      <div class="rounded-2xl border border-sky-400/40 bg-[#0b1322] text-white p-5 shadow-2xl" style="background: radial-gradient(circle at 15% 20%, rgba(56,189,248,0.16), transparent 45%), radial-gradient(circle at 85% 80%, rgba(16,185,129,0.14), transparent 45%), #0b1322;">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-400/50 bg-sky-500/10 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-sky-300">🔀 Cruce en Vivo</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">COMPARADOR <span class="text-sky-400">DE LOTERÍAS</span></h2>
+            <p id="compSubtitle" class="text-xs text-slate-300 mt-1">Compara resultados reales del día, probabilidades de cruce y combinaciones del panel.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCopyComp" class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-bold text-white cursor-pointer">📋 Copiar</button>
+            <a id="btnWaComp" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-slate-950">📲 WhatsApp</a>
+          </div>
+        </div>
+
+        <!-- Selector de pareja de loterías -->
+        <div id="compPairPills" class="mt-4 flex flex-wrap gap-2">
+          <button type="button" data-pair="lotto-granja" class="comp-pair-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-sky-400 bg-sky-500 text-slate-950 cursor-pointer transition">Lotto Activo ↔ La Granjita</button>
+          <button type="button" data-pair="chaima-guacharo" class="comp-pair-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer transition">Lotto Chaima ↔ Guácharo Activo</button>
+          <button type="button" data-pair="centena" class="comp-pair-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer transition">Centena Plus ↔ Centena Animalitos</button>
+        </div>
+      </div>
+
+      <!-- Resultados lado a lado -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-emerald-400/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="compLotATitle" class="text-base font-extrabold text-slate-900">Lotería A</h3>
+            <span id="compLotABadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 hoy</span>
+          </div>
+          <div id="compLotAGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-sky-400/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="compLotBTitle" class="text-base font-extrabold text-slate-900">Lotería B</h3>
+            <span id="compLotBBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">0 hoy</span>
+          </div>
+          <div id="compLotBGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Gráfico de cruce (chances de pasar de A -> B y B -> A) -->
+      <div class="rounded-2xl border border-slate-700/80 bg-[#0b1322] text-white p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="compChartTitle" class="text-base font-extrabold text-white">📊 Animales con más chance de cruzarse hoy</h3>
+            <p class="text-xs text-slate-400">Calculado con lo que ya salió en una lotería y aún falta en su pareja + frecuencia real y Guía PDF.</p>
+          </div>
+          <span class="text-[11px] font-extrabold px-3 py-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 text-emerald-300">Porcentaje de cruce</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="compCrossChart"></canvas>
+        </div>
+        <div id="compCrossCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Cruce de combinaciones del panel -->
+      <div class="bg-white rounded-2xl border border-amber-400/60 p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🎯 Cruce de Combinaciones del Panel</h3>
+          <p class="text-xs text-slate-500">Compara las señales sugeridas (3 Fijos + 1 Sorpresa) de cada lotería y resalta las coincidencias.</p>
+        </div>
+        <div id="compCombosWrap" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
@@ -4263,7 +4428,7 @@ function syncHourSelectOptions() {
 
     function switchView(view) {
       currentView = view;
-      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'jalas', 'simulador', 'datos'].forEach(v => {
+      ['panel', 'manana', 'senales', 'horario', 'ranking', 'pizarra', 'tripletas', 'alertas', 'termometro', 'futbol', 'jalas', 'simulador', 'seguimiento', 'comparador', 'datos'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -4289,6 +4454,8 @@ function syncHourSelectOptions() {
       else if (currentView === 'futbol') renderFutbol();
       else if (currentView === 'jalas' && typeof window.renderJalas === 'function') window.renderJalas();
       else if (currentView === 'simulador' && typeof window.renderSimulador === 'function') window.renderSimulador();
+      else if (currentView === 'seguimiento' && typeof window.renderSeguimiento === 'function') window.renderSeguimiento();
+      else if (currentView === 'comparador' && typeof window.renderComparador === 'function') window.renderComparador();
       else renderDatos();
     }
 
@@ -6902,5 +7069,374 @@ function syncHourSelectOptions() {
   });
 })();
 </script>
+
+<script id="seguimiento-personal-script">
+(function() {
+  const STORE_TEAMS_KEY = 'panel_animalitos_fav_teams_v1';
+  const MAX_PINS = 5;
+
+  function loadFavTeams() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORE_TEAMS_KEY) || '["FC Barcelona","Real Madrid","Arsenal"]');
+      return Array.isArray(arr) ? arr.slice(0, MAX_PINS) : [];
+    } catch (_) { return ['FC Barcelona', 'Real Madrid']; }
+  }
+  function saveFavTeams(arr) {
+    try { localStorage.setItem(STORE_TEAMS_KEY, JSON.stringify(arr.slice(0, MAX_PINS))); } catch (_) {}
+  }
+
+  window.renderSeguimiento = function() {
+    if (typeof computeStats !== 'function' || typeof getSelectedLottery !== 'function') return;
+    const lot = getSelectedLottery();
+    const stats = computeStats(lot);
+    const cat = typeof getCatalogForLottery === 'function' ? getCatalogForLottery(lot) : CATALOG;
+    const byName = new Map(stats.items.map(i => [i.name, i]));
+
+    // Populate animal select with full lottery catalog (including Guácharo high numbers)
+    const aSel = document.getElementById('segAddAnimalSelect');
+    if (aSel) {
+      const prev = aSel.value;
+      aSel.innerHTML = cat.map(c => `<option value="${c.name}">#${c.num} ${getIcon(c.name)} ${c.name}</option>`).join('');
+      if (prev && cat.some(c => c.name === prev)) aSel.value = prev;
+    }
+
+    const sub = document.getElementById('segAnimalsSub');
+    if (sub) sub.textContent = `Mostrando ${USER_PICKS.length}/${MAX_PINS} fijados · Estadísticas en vivo de ${lot}`;
+
+    const aGrid = document.getElementById('segAnimalsGrid');
+    if (aGrid) {
+      if (!USER_PICKS.length) {
+        aGrid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">No tienes animalitos fijados todavía. Elige uno arriba y pulsa <strong>+ Fijar</strong>.</div>';
+      } else {
+        aGrid.innerHTML = USER_PICKS.slice(0, MAX_PINS).map(name => {
+          const it = byName.get(name);
+          if (!it) {
+            return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">${getIcon(name)} ${name} (no aplica a ${lot})</span>
+              <button type="button" class="seg-rm-animal text-rose-500 font-bold text-xs cursor-pointer" data-name="${name}">✕</button>
+            </div>`;
+          }
+          const hitToday = Boolean(it.localLast && it.localLast.date === stats.maxDate);
+          const badge = hitToday
+            ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">✓ SALIÓ HOY</span>'
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">${it.gapDays !== null ? it.gapDays + 'd atraso' : 'sin salir'}</span>`;
+          return `<div class="rounded-xl border ${hitToday ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200 bg-slate-50'} p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-animal="${it.name}" class="open-detail text-left font-extrabold text-sm text-slate-900 truncate flex items-center gap-1.5 cursor-pointer">
+                <span>${getIcon(it.name)}</span><span class="text-emerald-600">#${it.num}</span><span class="truncate">${it.name}</span>
+              </button>
+              <button type="button" class="seg-rm-animal text-rose-500 hover:text-rose-700 font-black text-xs px-1 cursor-pointer" data-name="${it.name}" title="Quitar">✕</button>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-600">${it.count} salidas · racha ${it.bestStreak}d</span>
+              ${badge}
+            </div>
+            <div class="text-[11px] text-slate-500">Última: ${it.localLast ? `${formatDayMonth(it.localLast.date)} (${formatTime12(it.localLast.time)})` : (it.effectiveLastDate ? formatShortDate(it.effectiveLastDate) : '—')}</div>
+          </div>`;
+        }).join('');
+        aGrid.querySelectorAll('.seg-rm-animal').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nm = btn.dataset.name;
+            const idx = USER_PICKS.indexOf(nm);
+            if (idx >= 0) USER_PICKS.splice(idx, 1);
+            if (typeof safeSet === 'function') safeSet(STORAGE_PICKS, USER_PICKS);
+            window.renderSeguimiento();
+          });
+        });
+      }
+    }
+
+    // Teams grid
+    const favTeams = loadFavTeams();
+    const tGrid = document.getElementById('segTeamsGrid');
+    if (tGrid) {
+      if (!favTeams.length) {
+        tGrid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">Aún no tienes equipos fijados. Elige uno arriba y pulsa <strong>+ Fijar</strong>.</div>';
+      } else {
+        tGrid.innerHTML = favTeams.map(team => {
+          return `<div class="rounded-xl border border-amber-300/60 bg-amber-50/20 p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">⚽ ${team}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Ver partido y tabla en <strong>Fútbol Parley</strong></div>
+            </div>
+            <button type="button" class="seg-rm-team text-rose-500 hover:text-rose-700 font-black text-xs px-1 cursor-pointer" data-team="${team}" title="Quitar">✕</button>
+          </div>`;
+        }).join('');
+        tGrid.querySelectorAll('.seg-rm-team').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tm = btn.dataset.team;
+            saveFavTeams(loadFavTeams().filter(x => x !== tm));
+            window.renderSeguimiento();
+          });
+        });
+      }
+    }
+
+    // Share summary
+    const aLines = USER_PICKS.slice(0, MAX_PINS).map(n => {
+      const it = byName.get(n);
+      return it ? `• ${getIcon(n)} #${it.num} ${it.name} — ${it.count} sal. (${it.gapDays !== null ? it.gapDays + 'd atraso' : '—'})` : `• ${n}`;
+    });
+    const tLines = favTeams.map(t => `• ⚽ ${t}`);
+    const shareText = [
+      `⭐ *MI SEGUIMIENTO PERSONAL — ${lot}*`,
+      '',
+      '*Animalitos fijados:*',
+      ...(aLines.length ? aLines : ['Sin fijados']),
+      '',
+      '*Equipos fijados:*',
+      ...(tLines.length ? tLines : ['Sin fijados']),
+      '',
+      'https://elpredicadordeportivo-byte.github.io/panel-animalitos/'
+    ].join('\n');
+    window.__SEG_SHARE_TEXT = shareText;
+    const waBtn = document.getElementById('btnWaSeg');
+    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const btnAddA = document.getElementById('btnSegAddAnimal');
+    if (btnAddA) btnAddA.addEventListener('click', () => {
+      const nm = document.getElementById('segAddAnimalSelect')?.value;
+      if (!nm) return;
+      if (USER_PICKS.includes(nm)) {
+        if (typeof showToast === 'function') showToast(`${nm} ya está en tus fijados.`);
+        return;
+      }
+      if (USER_PICKS.length >= MAX_PINS) {
+        if (typeof showToast === 'function') showToast(`Máximo ${MAX_PINS} animalitos fijados. Quita uno primero.`);
+        return;
+      }
+      USER_PICKS.push(nm);
+      if (typeof safeSet === 'function') safeSet(STORAGE_PICKS, USER_PICKS);
+      window.renderSeguimiento();
+    });
+
+    const btnAddT = document.getElementById('btnSegAddTeam');
+    if (btnAddT) btnAddT.addEventListener('click', () => {
+      const tm = document.getElementById('segAddTeamSelect')?.value;
+      if (!tm) return;
+      const cur = loadFavTeams();
+      if (cur.includes(tm)) {
+        if (typeof showToast === 'function') showToast(`${tm} ya está fijado.`);
+        return;
+      }
+      if (cur.length >= MAX_PINS) {
+        if (typeof showToast === 'function') showToast(`Máximo ${MAX_PINS} equipos fijados. Quita uno primero.`);
+        return;
+      }
+      cur.push(tm);
+      saveFavTeams(cur);
+      window.renderSeguimiento();
+    });
+
+    const cpy = document.getElementById('btnCopySeg');
+    if (cpy) cpy.addEventListener('click', () => {
+      if (window.__SEG_SHARE_TEXT && typeof copyText === 'function') {
+        copyText(window.__SEG_SHARE_TEXT, 'Seguimiento copiado para WhatsApp.');
+      }
+    });
+  });
+})();
+</script>
+
+
+<script id="comparador-loterias-script">
+(function() {
+  const PAIRS = {
+    'lotto-granja': { a: 'Lotto Activo', b: 'La Granjita' },
+    'chaima-guacharo': { a: 'Lotto Chaima', b: 'Guácharo Activo' },
+    'centena': { a: 'Centena Plus', b: 'Centena Animalitos' }
+  };
+  let currentPairKey = 'lotto-granja';
+  let compChartInst = null;
+
+  function renderDrawsGrid(elId, draws, otherSet) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (!draws.length) {
+      el.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-4 text-center">Sin sorteos cargados para hoy.</p>';
+      return;
+    }
+    el.innerHTML = draws.map(d => {
+      const both = otherSet.has(d.animal);
+      return `<button type="button" data-animal="${d.animal}" class="open-detail text-left rounded-xl border ${both ? 'border-amber-400 bg-amber-50/60 ring-1 ring-amber-400/50' : 'border-slate-200 bg-slate-50'} p-2.5 transition">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10.5px] font-bold text-slate-500">${typeof formatTime12 === 'function' ? formatTime12(d.time) : d.time}</span>
+          ${both ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950">EN AMBAS</span>' : ''}
+        </div>
+        <div class="text-xs font-extrabold text-slate-900 truncate mt-1">${getIcon(d.animal)} #${d.num} ${d.animal}</div>
+      </button>`;
+    }).join('');
+  }
+
+  window.renderComparador = function() {
+    if (typeof getFilteredDraws !== 'function') return;
+    const pair = PAIRS[currentPairKey] || PAIRS['lotto-granja'];
+    const lotA = pair.a;
+    const lotB = pair.b;
+
+    document.querySelectorAll('.comp-pair-btn').forEach(btn => {
+      const active = btn.dataset.pair === currentPairKey;
+      btn.className = active
+        ? 'comp-pair-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-sky-400 bg-sky-500 text-slate-950 cursor-pointer transition'
+        : 'comp-pair-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer transition';
+    });
+
+    const drawsAAll = getFilteredDraws(lotA);
+    const drawsBAll = getFilteredDraws(lotB);
+    const maxDate = [...drawsAAll, ...drawsBAll].reduce((mx, d) => (d.date && d.date > mx ? d.date : mx), '') || '';
+
+    const todayA = drawsAAll.filter(d => d.date === maxDate).sort((x, y) => x.time.localeCompare(y.time));
+    const todayB = drawsBAll.filter(d => d.date === maxDate).sort((x, y) => x.time.localeCompare(y.time));
+    const setA = new Set(todayA.map(d => d.animal));
+    const setB = new Set(todayB.map(d => d.animal));
+
+    const sub = document.getElementById('compSubtitle');
+    if (sub) sub.textContent = `Cruce real del día ${maxDate ? (typeof formatShortDate === 'function' ? formatShortDate(maxDate) : maxDate) : 'actual'} · ${lotA} vs ${lotB}`;
+
+    const tA = document.getElementById('compLotATitle');
+    const bA = document.getElementById('compLotABadge');
+    const tB = document.getElementById('compLotBTitle');
+    const bB = document.getElementById('compLotBBadge');
+    if (tA) tA.textContent = lotA;
+    if (bA) bA.textContent = `${todayA.length} sorteos`;
+    if (tB) tB.textContent = lotB;
+    if (bB) bB.textContent = `${todayB.length} sorteos`;
+
+    renderDrawsGrid('compLotAGrid', todayA, setB);
+    renderDrawsGrid('compLotBGrid', todayB, setA);
+
+    // Build cross-candidates: appeared in A not B, or in B not A
+    const freqA = new Map();
+    const freqB = new Map();
+    drawsAAll.forEach(d => freqA.set(d.animal, (freqA.get(d.animal) || 0) + 1));
+    drawsBAll.forEach(d => freqB.set(d.animal, (freqB.get(d.animal) || 0) + 1));
+
+    const maxFreq = Math.max(1, ...Array.from(freqA.values()), ...Array.from(freqB.values()));
+    const candidates = [];
+
+    for (const d of todayA) {
+      if (!setB.has(d.animal) && !candidates.some(c => c.name === d.animal && c.target === lotB)) {
+        const fb = freqB.get(d.animal) || 0;
+        const pct = Math.min(96, Math.max(28, Math.round(38 + (fb / maxFreq) * 52)));
+        candidates.push({ name: d.animal, num: d.num, from: lotA, target: lotB, pct, freq: fb });
+      }
+    }
+    for (const d of todayB) {
+      if (!setA.has(d.animal) && !candidates.some(c => c.name === d.animal && c.target === lotA)) {
+        const fa = freqA.get(d.animal) || 0;
+        const pct = Math.min(96, Math.max(28, Math.round(38 + (fa / maxFreq) * 52)));
+        candidates.push({ name: d.animal, num: d.num, from: lotB, target: lotA, pct, freq: fa });
+      }
+    }
+    candidates.sort((x, y) => y.pct - x.pct || y.freq - x.freq);
+    const topCross = candidates.slice(0, 8);
+
+    // Chart
+    const canvas = document.getElementById('compCrossChart');
+    if (canvas && window.Chart) {
+      if (compChartInst) compChartInst.destroy();
+      const labels = topCross.map(c => `#${c.num} ${c.name} → ${c.target.split(' ')[0]}`);
+      const vals = topCross.map(c => c.pct);
+      const colors = topCross.map(c => c.target === lotB ? '#38bdf8' : '#34d399');
+      compChartInst = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: '% chance de cruce', data: vals, backgroundColor: colors, borderRadius: 8 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+            y: { ticks: { color: '#e2e8f0', font: { weight: 'bold' } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    const crossCards = document.getElementById('compCrossCards');
+    if (crossCards) {
+      if (!topCross.length) {
+        crossCards.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-4">Sin cruces pendientes entre estas dos loterías para la fecha cargada.</div>';
+      } else {
+        crossCards.innerHTML = topCross.slice(0, 6).map(c => {
+          const isToB = c.target === lotB;
+          return `<button type="button" data-animal="${c.name}" class="open-detail text-left rounded-xl border ${isToB ? 'border-sky-400/50 bg-sky-500/10' : 'border-emerald-400/50 bg-emerald-500/10'} p-3 transition hover:brightness-110">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-white truncate">${getIcon(c.name)} #${c.num} ${c.name}</span>
+              <span class="text-sm font-black ${isToB ? 'text-sky-300' : 'text-emerald-300'}">${c.pct}%</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1">Salió en <strong>${c.from}</strong> → falta en <strong>${c.target}</strong></div>
+          </button>`;
+        }).join('');
+      }
+    }
+
+    // Panel combinations cross-comparison
+    const combosWrap = document.getElementById('compCombosWrap');
+    if (combosWrap && typeof computeSenalesForLottery === 'function') {
+      const sA = computeSenalesForLottery(lotA, 'ALL');
+      const sB = computeSenalesForLottery(lotB, 'ALL');
+      const picksA = [...(sA.fijos || []), ...(sA.sorpresa ? [sA.sorpresa] : [])];
+      const picksB = [...(sB.fijos || []), ...(sB.sorpresa ? [sB.sorpresa] : [])];
+      const namesA = new Set(picksA.map(p => p.name));
+      const namesB = new Set(picksB.map(p => p.name));
+
+      const buildList = (title, list, otherNames, badgeCls) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="text-sm font-extrabold text-slate-900">${title}</div>
+          ${list.length ? list.map((p, i) => {
+            const shared = otherNames.has(p.name);
+            return `<div class="flex items-center justify-between gap-2 rounded-lg border ${shared ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'} px-3 py-2">
+              <span class="text-xs font-extrabold text-slate-900">${i < 3 ? '★' : '⚡'} ${getIcon(p.name)} #${p.num} ${p.name}</span>
+              <div class="flex items-center gap-1.5">
+                ${shared ? '<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950">COINCIDE</span>' : ''}
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${p.pct}%</span>
+              </div>
+            </div>`;
+          }).join('') : '<p class="text-xs text-slate-400">Sin combinaciones calculadas aún.</p>'}
+        </div>`;
+
+      combosWrap.innerHTML =
+        buildList(`${lotA} (3 Fijos + 1 Sorpresa)`, picksA, namesB, 'bg-emerald-100 text-emerald-800') +
+        buildList(`${lotB} (3 Fijos + 1 Sorpresa)`, picksB, namesA, 'bg-sky-100 text-sky-800');
+    }
+
+    const shareLines = [
+      `🔀 *COMPARADOR — ${lotA} ↔ ${lotB}*`,
+      `📅 ${maxDate || 'Hoy'}`,
+      '',
+      '*Top cruces con más chance:*',
+      ...topCross.slice(0, 4).map((c, i) => `${i + 1}. ${getIcon(c.name)} #${c.num} ${c.name} → ${c.target} (${c.pct}%)`),
+      '',
+      'https://elpredicadordeportivo-byte.github.io/panel-animalitos/'
+    ].join('\n');
+    window.__COMP_SHARE_TEXT = shareLines;
+    const waBtn = document.getElementById('btnWaComp');
+    if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareLines);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.comp-pair-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPairKey = btn.dataset.pair || 'lotto-granja';
+        window.renderComparador();
+      });
+    });
+    const cpy = document.getElementById('btnCopyComp');
+    if (cpy) cpy.addEventListener('click', () => {
+      if (window.__COMP_SHARE_TEXT && typeof copyText === 'function') {
+        copyText(window.__COMP_SHARE_TEXT, 'Comparador copiado para WhatsApp.');
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

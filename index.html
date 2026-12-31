@@ -903,6 +903,62 @@
     color: #0f172a !important;
   }
 </style>
+
+<style id="nav-more-dropdown-styles">
+  .nav-more-btn {
+    border-radius: 9999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    border: 1.5px solid #475569;
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+  }
+  .nav-more-btn:hover {
+    border-color: #10b981;
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+  }
+  body:not(.dark-theme) .nav-more-btn {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  #navMoreMenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 215px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+  #navMoreMenu.hidden {
+    display: none !important;
+  }
+  body:not(.dark-theme) #navMoreMenu {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+  }
+  #navMoreMenu .nav-drop-item {
+    width: 100%;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+</style>
 </head>
 <body class="dark-theme bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 <div id="sub-status-bar" class="hidden">
@@ -1022,17 +1078,22 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-thin border-t border-slate-100">
+    <nav class="max-w-7xl mx-auto px-4 flex gap-1 border-t border-slate-100" style="position:relative;overflow:visible !important;flex-wrap:wrap !important;">
       <button type="button" data-view="panel" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏠 Panel</button>
       <button type="button" data-view="jalas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🧲 Jalas</button>
       <button type="button" data-view="simulador" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">📊 Simulador</button>
-      <button type="button" data-view="horario" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">⏰ Día y Hora</button>
-      <button type="button" data-view="ranking" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🏆 Ranking y Rachas</button>
-      <button type="button" data-view="tripletas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🎯 Tripletas (PDF)</button>
-      <button type="button" data-view="alertas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🔔 Alertas</button>
       <button type="button" data-view="termometro" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🌡 Termómetro</button>
-      <button type="button" data-view="futbol" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">⚽ Fútbol Parley</button>
-      <button type="button" data-view="datos" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🗂 Datos internos</button>
+      <button type="button" data-view="tripletas" class="nav-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">🎯 Tripletas (PDF)</button>
+      <div id="navMoreWrap" style="position:relative;display:inline-flex;align-items:center;">
+        <button type="button" id="btnNavMore" class="nav-more-btn" aria-expanded="false" aria-haspopup="true">☰ Más ▾</button>
+        <div id="navMoreMenu" class="hidden" role="menu">
+          <button type="button" data-view="horario" class="nav-btn nav-drop-item">⏰ Día y Hora</button>
+          <button type="button" data-view="ranking" class="nav-btn nav-drop-item">🏆 Ranking y Rachas</button>
+          <button type="button" data-view="alertas" class="nav-btn nav-drop-item">🔔 Alertas</button>
+          <button type="button" data-view="futbol" class="nav-btn nav-drop-item">⚽ Fútbol Parley</button>
+          <button type="button" data-view="datos" class="nav-btn nav-drop-item">🗂 Datos internos</button>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -6809,5 +6870,37 @@ function syncHourSelectOptions() {
 })();
 </script>
 
+
+<script id="nav-more-dropdown-script">
+(function() {
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('btnNavMore');
+    const menu = document.getElementById('navMoreMenu');
+    const wrap = document.getElementById('navMoreWrap');
+    if (!btn || !menu || !wrap) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    menu.querySelectorAll('button[data-view]').forEach(item => {
+      item.addEventListener('click', () => {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
